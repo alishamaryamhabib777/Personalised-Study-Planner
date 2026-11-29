@@ -1,0 +1,70 @@
+# Integration Contract — how the four modules connect
+
+> **Status: DRAFT until week-2 team sign-off** (led by Tahreem; all four members sign).
+> After sign-off this file is frozen — changes require agreement from all four members.
+
+The four modules stay independent as long as they agree on one thing: **every finished session produces an attempt event in the same format, sent to the planner.**
+
+## Attempt event
+
+Sent by M1, M2 and M3 to `POST /api/planner/events` after every completed session.
+
+```json
+{
+    "user_id": "u_1042",
+    "session_id": "s_88310",
+    "skill": "reading",
+    "module_type": "academic",
+    "completed_at": "2027-02-10T18:42:00+05:00",
+    "duration_sec": 1260,
+    "band": 6.5,
+    "criteria": null,
+    "items": [
+        {"sub_skill": "reading.tfng", "correct": false, "time_sec": 95, "difficulty": 0.6},
+        {"sub_skill": "reading.matching_headings", "correct": true, "time_sec": 48, "difficulty": 0.5}
+    ],
+    "error_tags": ["misread_not_given"],
+    "planned_task_id": "t_552"
+}
+```
+
+### Field rules
+
+- `skill`: `reading` | `listening` | `writing` | `speaking`
+- `module_type`: `academic` | `general_training`
+- `band`: `0–9` in `0.5` steps
+- `criteria`: for **Reading/Listening** `null`; for **Writing/Speaking** the four criterion bands, e.g. `{"cc": 5.5, "lr": 6.5, "gra": 6.0, "tr": 6.0}`
+- `items`: for **Reading/Listening** one entry per question (`sub_skill`, `correct`, `time_sec`, `difficulty` 0–1); for **Writing/Speaking** empty `[]`
+- `error_tags`: free-form recurring-error labels, e.g. `articles`, `filler_words`, `misread_not_given`
+- `planned_task_id`: set when the session came from the planner's task list; `null` for self-started practice
+
+## REST endpoints (Flask)
+
+| Endpoint | Owner | Purpose |
+|---|---|---|
+| `POST /api/onboarding` | M4 | Save goals and start the diagnostic |
+| `POST /api/{skill}/generate` | M1, M2, M3 | Generate content with given settings; called by the student or by the planner's content agent |
+| `POST /api/{skill}/submit` | M1, M2, M3 | Score an attempt and emit the attempt event |
+| `POST /api/planner/events` | M4 | Receive an attempt event and run the agent graph |
+| `GET /api/planner/today` | M4 | Today's tasks with reasons |
+| `GET /api/progress` | M4 | Band trajectory and criterion breakdown for the dashboard |
+
+## Core tables
+
+| Table | Design owner | Key columns |
+|---|---|---|
+| `users`, `learner_goals` | M4 | module type, target band per skill, exam date, minutes per day |
+| `sub_skills` | M4 | id (e.g. `reading.tfng`), skill, name, weight |
+| `content_items` | M1, M2, M3 | id, skill, type, payload JSON, answer key, difficulty, sub-skill tags |
+| `attempts`, `attempt_items` | written by M1–M3, read by M4 | the attempt event above |
+| `mastery` | M4 | user, sub-skill, mastery 0–1, band estimate, updated_at |
+| `study_plan`, `plan_tasks` | M4 | date, task type, settings, status, reason text |
+
+## Rule for parallel work
+
+Until a module is ready, the others use a **mock**:
+
+- M4 can test the planner on fake attempt events from day one.
+- M1–M3 can test `/generate` and `/submit` by hand before the planner calls them.
+
+If a cross-module interface isn't implemented yet, build a stub — never sit blocked.

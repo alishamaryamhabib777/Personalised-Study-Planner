@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+instance/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Env and secrets — never commit
+.env
+.env.*
+!.env.example
+
+# GCP
+*.json.key
+service-account*.json
+.gcloudignore.local
+
+# Audio / generated media artifacts
+*.mp3
+*.wav
+generated_audio/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Scratch / extraction artifacts
+*.tmp
+scratch/
