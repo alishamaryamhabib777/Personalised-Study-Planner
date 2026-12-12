@@ -1,0 +1,34 @@
+{
+  "user_id": "u_1042",
+  "session_id": "s_88311",
+  "skill": "listening",
+  "module_type": "academic",
+  "completed_at": "2027-02-10T19:20:00+05:00",
+  "duration_sec": 600,
+  "band": 7.5,
+  "criteria": null,
+  "items": [
+    {
+      "sub_skill": "listening.form_completion",
+      "correct": true,
+      "time_sec": 12,
+      "difficulty": 0.3
+    },
+    {
+      "sub_skill": "listening.note_completion",
+      "correct": true,
+      "time_sec": 15,
+      "difficulty": 0.6
+    },
+    {
+      "sub_skill": "listening.note_completion",
+      "correct": false,
+      "time_sec": 20,
+      "difficulty": 0.7
+    }
+  ],
+  "error_tags": [
+    "spelling"
+  ],
+  "planned_task_id": null
+}

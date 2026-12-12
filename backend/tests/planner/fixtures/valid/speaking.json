@@ -1,0 +1,21 @@
+{
+  "user_id": "u_1042",
+  "session_id": "s_88313",
+  "skill": "speaking",
+  "module_type": "academic",
+  "completed_at": "2027-02-11T19:00:00+05:00",
+  "duration_sec": 780,
+  "band": 6.5,
+  "criteria": {
+    "fc": 6.0,
+    "lr": 6.5,
+    "gra": 6.5,
+    "pr": 6.5
+  },
+  "items": [],
+  "error_tags": [
+    "filler_words",
+    "long_pauses"
+  ],
+  "planned_task_id": null
+}
