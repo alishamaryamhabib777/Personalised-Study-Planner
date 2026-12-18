@@ -151,13 +151,9 @@ class Scheduler:
 
     def task_allowed(self, task: Task, day: date, tasks: Sequence[Task]) -> bool:
         """The starting test may cover any question type, even in the final days."""
-        return task.task_type is TaskType.DIAGNOSTIC or self.is_allowed(
-            task.sub_skill, day, tasks
-        )
+        return task.task_type is TaskType.DIAGNOSTIC or self.is_allowed(task.sub_skill, day, tasks)
 
-    def is_light_review_spaced(
-        self, skill: str, day: date, tasks: Sequence[Task]
-    ) -> bool:
+    def is_light_review_spaced(self, skill: str, day: date, tasks: Sequence[Task]) -> bool:
         """Skills at target appear at most once every few study days."""
         for task in tasks:
             if task.skill != skill or not task.is_active:
@@ -212,9 +208,7 @@ class Scheduler:
             if not self.is_light_review_spaced(skill, day, tasks):
                 continue
             subs = [
-                s
-                for s in SUB_SKILLS.values()
-                if s.skill == skill and s.id in self.model.mastery
+                s for s in SUB_SKILLS.values() if s.skill == skill and s.id in self.model.mastery
             ]
             weakest = min(subs, key=lambda s: self.model.mastery[s.id])
             seen = [t.date for t in tasks if t.skill == skill and t.is_active]
@@ -228,8 +222,7 @@ class Scheduler:
             sub_skill=sub,
             minutes=self.rules.review_minutes,
             priority=0.0,
-            reason=f"{skill.capitalize()} is at your target. A light review keeps it "
-            "there.",
+            reason=f"{skill.capitalize()} is at your target. A light review keeps it there.",
             settings=self.settings(sub, self.rules.review_minutes),
         )
 
@@ -254,13 +247,9 @@ class Scheduler:
                 best = (overdue, weakness)
         if best is None:
             return None
-        return self.weakness_task(
-            best[1], day, TaskType.REVIEW, self.rules.review_minutes
-        )
+        return self.weakness_task(best[1], day, TaskType.REVIEW, self.rules.review_minutes)
 
-    def _next_practice(
-        self, day: date, tasks: Sequence[Task], minutes: int
-    ) -> Task | None:
+    def _next_practice(self, day: date, tasks: Sequence[Task], minutes: int) -> Task | None:
         """The weakness with the best priority after allowing for recent practice."""
         window = day - timedelta(days=self.rules.balance_window_days)
         today = [t for t in tasks if t.date == day and t.is_active]
@@ -272,8 +261,7 @@ class Scheduler:
             if not self.is_allowed(sub, day, tasks):
                 continue
             recent = sum(
-                t.sub_skill.id == sub.id and t.is_active and window <= t.date < day
-                for t in tasks
+                t.sub_skill.id == sub.id and t.is_active and window <= t.date < day for t in tasks
             )
             same_skill = sum(t.skill == sub.skill for t in today)
             score = weakness.priority / (1 + recent) / (1 + same_skill)
@@ -304,9 +292,7 @@ class Scheduler:
             review_fits = free >= rules.review_minutes + rules.min_task_minutes
             review_turn = not self.weaknesses or number % 3 == 2
             if free >= rules.review_minutes and (review_fits or review_turn):
-                review = self._light_review(day, tasks) or self._spaced_review(
-                    day, tasks
-                )
+                review = self._light_review(day, tasks) or self._spaced_review(day, tasks)
                 if review:
                     tasks.append(review)
                     free -= review.minutes
@@ -319,17 +305,13 @@ class Scheduler:
                 free -= practice.minutes
 
         placed = {t.id for t in tasks}
-        tasks += [
-            t for t in later if t.id not in placed and t.status is not Status.PENDING
-        ]
+        tasks += [t for t in later if t.id not in placed and t.status is not Status.PENDING]
         return self._with_timed_mode(tasks, first_day)
 
     def _with_timed_mode(self, tasks: list[Task], first_day: date) -> list[Task]:
         """If time pressure is the cause, the skill's next practice is timed."""
         tasks = sorted(tasks, key=lambda t: t.date)
-        skills = {
-            w.sub_skill.skill for w in self.weaknesses if w.cause is Cause.TIME_PRESSURE
-        }
+        skills = {w.sub_skill.skill for w in self.weaknesses if w.cause is Cause.TIME_PRESSURE}
         for index, task in enumerate(tasks):
             if (
                 task.skill in skills

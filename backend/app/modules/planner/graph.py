@@ -50,9 +50,7 @@ def build_graph(
     def supervisor(state: PlannerState) -> PlannerState:
         event = state.get("event")
         seen = {e.session_id for e in state.get("history", [])}
-        if state["trigger"] == "attempt" and (
-            event is None or event.session_id in seen
-        ):
+        if state["trigger"] == "attempt" and (event is None or event.session_id in seen):
             return {"status": "duplicate"}
         return {"status": "accepted"}
 
@@ -75,9 +73,7 @@ def build_graph(
         }[state["trigger"]]
 
     def planner_agent(state: PlannerState) -> PlannerState:
-        tasks = build_first_plan(
-            state["goal"], state.get("history", []), state["today"], params
-        )
+        tasks = build_first_plan(state["goal"], state.get("history", []), state["today"], params)
         return {"tasks": tasks}
 
     def replanner_goal(state: PlannerState) -> PlannerState:
@@ -130,9 +126,7 @@ def build_graph(
     ):
         graph.add_node(node.__name__, node)
     graph.add_edge(START, "supervisor")
-    graph.add_conditional_edges(
-        "supervisor", after_supervisor, ["diagnostic_agent", END]
-    )
+    graph.add_conditional_edges("supervisor", after_supervisor, ["diagnostic_agent", END])
     graph.add_conditional_edges(
         "diagnostic_agent",
         route,

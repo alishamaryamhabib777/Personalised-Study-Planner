@@ -1,6 +1,7 @@
 """Speech-to-text with word timestamps. Provider chosen by env var SPEAKING_STT_PROVIDER:
 
-  whisper  -> OpenAI Whisper API (needs `pip install openai` and OPENAI_API_KEY). No word confidences.
+  whisper  -> OpenAI Whisper API (needs `pip install openai` and OPENAI_API_KEY).
+              No word confidences.
   google   -> Google Speech-to-Text (needs `pip install google-cloud-speech` and GCP credentials).
               Gives word confidences (used as the pronunciation proxy).
   (unset)  -> raises SttNotConfigured; the API answers 501 and the UI falls back to typed text.

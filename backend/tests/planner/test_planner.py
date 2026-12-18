@@ -66,9 +66,7 @@ def test_no_new_question_types_in_final_week() -> None:
 def test_time_pressure_makes_only_the_next_practice_timed() -> None:
     slow = attempt("reading", 6.0, items=answers("reading.tfng", "10", time_sec=150.0))
     plan = build_plan(goal(), [slow], MONDAY)
-    reading = [
-        t for t in plan if t.skill == "reading" and t.task_type is TaskType.PRACTICE
-    ]
+    reading = [t for t in plan if t.skill == "reading" and t.task_type is TaskType.PRACTICE]
     assert [t.settings["timed"] for t in reading[:3]] == [True, False, False]
 
 

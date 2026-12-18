@@ -23,9 +23,7 @@ class Generator(Protocol):
         ...
 
 
-def generate_request(
-    task: Task, user_id: str, params: PlannerParams = PARAMS
-) -> dict[str, Any]:
+def generate_request(task: Task, user_id: str, params: PlannerParams = PARAMS) -> dict[str, Any]:
     """The body sent to /generate. See docs/integration-contract.md."""
     topics = params.content.topics
     # The same task always gets the same topic, and topics rotate between tasks.
@@ -34,9 +32,7 @@ def generate_request(
         "user_id": user_id,
         "planned_task_id": task.id,
         "task_type": task.task_type.value,
-        "sub_skill": None
-        if task.task_type is TaskType.DIAGNOSTIC
-        else task.sub_skill.id,
+        "sub_skill": None if task.task_type is TaskType.DIAGNOSTIC else task.sub_skill.id,
         "topic": topic,
         "minutes": task.minutes,
         **task.settings,

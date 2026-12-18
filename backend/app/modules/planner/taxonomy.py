@@ -29,6 +29,4 @@ SUB_SKILLS = load_sub_skills()
 
 def criteria_for(skill: str) -> frozenset[str]:
     """Criterion codes for a skill, e.g. {"tr", "cc", "lr", "gra"} for writing."""
-    return frozenset(
-        s.id.split(".", 1)[1] for s in SUB_SKILLS.values() if s.skill == skill
-    )
+    return frozenset(s.id.split(".", 1)[1] for s in SUB_SKILLS.values() if s.skill == skill)

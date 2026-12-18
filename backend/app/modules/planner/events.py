@@ -39,9 +39,7 @@ class AttemptEvent(_Strict):
         if self.skill in CRITERION_SKILLS:
             expected = criteria_for(self.skill)
             if self.criteria is None or set(self.criteria) != expected:
-                raise ValueError(
-                    f"{self.skill} criteria must be exactly {sorted(expected)}"
-                )
+                raise ValueError(f"{self.skill} criteria must be exactly {sorted(expected)}")
             if self.items:
                 raise ValueError(f"{self.skill} items must be empty")
             return self

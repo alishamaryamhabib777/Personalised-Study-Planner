@@ -34,10 +34,7 @@ def replan_after_attempt(
     if any(e.session_id == event.session_id for e in history):
         return list(tasks)
 
-    tasks = [
-        replace(t, status=Status.DONE) if t.id == event.planned_task_id else t
-        for t in tasks
-    ]
+    tasks = [replace(t, status=Status.DONE) if t.id == event.planned_task_id else t for t in tasks]
     before = Scheduler(goal, history, params)
     after = Scheduler(goal, [*history, event], params)
     drill_for = _fallen_top_weakness(before, after)
@@ -68,9 +65,7 @@ def replan_after_missed_days(
     scheduler = Scheduler(goal, history, params)
     missed = [t for t in tasks if t.status is Status.PENDING and t.date < today]
     missed_ids = {t.id for t in missed}
-    plan = [
-        replace(t, status=Status.MISSED) if t.id in missed_ids else t for t in tasks
-    ]
+    plan = [replace(t, status=Status.MISSED) if t.id in missed_ids else t for t in tasks]
     for task in sorted(missed, key=lambda t: -t.priority):
         plan = _move(scheduler, task, plan, today)
     plan = _drop_new_types(scheduler, plan, today)
@@ -125,9 +120,7 @@ def _add_drill(
         t
         for t in tasks
         if not (
-            _is_open(t, first_day)
-            and t.date == day
-            and t.sub_skill.id == weakness.sub_skill.id
+            _is_open(t, first_day) and t.date == day and t.sub_skill.id == weakness.sub_skill.id
         )
     ]
     minutes = min(scheduler.rules.drill_minutes, scheduler.capacity(day))
@@ -143,20 +136,14 @@ def _add_drill(
     return [*tasks, drill]
 
 
-def _move(
-    scheduler: Scheduler, task: Task, plan: list[Task], today: date
-) -> list[Task]:
+def _move(scheduler: Scheduler, task: Task, plan: list[Task], today: date) -> list[Task]:
     """Move a missed task to the next day with room.
 
     If no day has room, make room on the first suitable day by dropping less
     important tasks. If the missed task is itself the least important, it is
     not moved.
     """
-    days = [
-        day
-        for day in scheduler.study_days(today)
-        if _can_hold(scheduler, task, day, plan)
-    ]
+    days = [day for day in scheduler.study_days(today) if _can_hold(scheduler, task, day, plan)]
     for day in days:
         if scheduler.free_minutes(day, plan) >= task.minutes:
             return [*plan, _moved(task, day, task.minutes)]
@@ -188,16 +175,13 @@ def _drop_new_types(scheduler: Scheduler, plan: list[Task], today: date) -> list
     return plan
 
 
-def _can_hold(
-    scheduler: Scheduler, task: Task, day: date, plan: Sequence[Task]
-) -> bool:
+def _can_hold(scheduler: Scheduler, task: Task, day: date, plan: Sequence[Task]) -> bool:
     if is_at_target(scheduler.model, scheduler.goal, task.skill):
         return task.task_type is TaskType.REVIEW and scheduler.is_light_review_spaced(
             task.skill, day, plan
         )
     already_there = any(
-        t.date == day and t.is_active and t.sub_skill.id == task.sub_skill.id
-        for t in plan
+        t.date == day and t.is_active and t.sub_skill.id == task.sub_skill.id for t in plan
     )
     return not already_there and scheduler.task_allowed(task, day, plan)
 

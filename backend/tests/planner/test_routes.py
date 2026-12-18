@@ -48,9 +48,7 @@ def app(clock: Clock) -> Iterator[Flask]:
         return {"content_id": f"c_{skill}"}
 
     with app.app_context():
-        event.listen(
-            db.engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON")
-        )
+        event.listen(db.engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
         db.create_all()
         db.session.add(
             User(
@@ -200,13 +198,9 @@ def test_event_before_onboarding_is_kept(client: FlaskClient) -> None:
 def test_progress_shows_trajectory_and_criteria(client: FlaskClient) -> None:
     onboard(client)
     for name in ("reading", "listening", "writing", "speaking"):
-        client.post(
-            "/api/planner/events", json=fixture_event(name, planned_task_id=None)
-        )
+        client.post("/api/planner/events", json=fixture_event(name, planned_task_id=None))
     body = client.get("/api/progress?user_id=u_1042").json
-    assert body["trajectory"]["reading"] == [
-        {"date": "2027-02-10", "band": 6.5, "estimate": 6.5}
-    ]
+    assert body["trajectory"]["reading"] == [{"date": "2027-02-10", "band": 6.5, "estimate": 6.5}]
     assert body["criteria"]["writing"] == {"tr": 6.0, "cc": 5.5, "lr": 6.5, "gra": 6.0}
     assert body["overall"] == 6.5  # 6.5, 7.5, 6.0, 6.5
     assert body["targets"]["reading"] == 7.0
@@ -220,9 +214,7 @@ def test_progress_for_unknown_user(client: FlaskClient) -> None:
 # --- overnight run ---
 
 
-def test_nightly_moves_missed_tasks(
-    client: FlaskClient, app: Flask, clock: Clock
-) -> None:
+def test_nightly_moves_missed_tasks(client: FlaskClient, app: Flask, clock: Clock) -> None:
     onboard(client)
     clock.now = NOW + timedelta(days=1)
     with app.app_context():
@@ -237,9 +229,7 @@ def test_nightly_moves_missed_tasks(
     assert all(t["content_id"] for t in todays(client))
 
 
-def test_nightly_command_runs_only_at_night(
-    app: Flask, client: FlaskClient, clock: Clock
-) -> None:
+def test_nightly_command_runs_only_at_night(app: Flask, client: FlaskClient, clock: Clock) -> None:
     onboard(client)
     runner = app.test_cli_runner()
     assert runner.invoke(args=["planner", "nightly"]).output == ""  # 09:00 local

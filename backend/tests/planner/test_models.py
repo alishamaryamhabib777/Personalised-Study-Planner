@@ -16,9 +16,7 @@ from app.modules.planner.taxonomy import SUB_SKILLS
 def session() -> Iterator[Session]:
     engine = create_engine("sqlite://")
     # SQLite ignores foreign keys unless asked.
-    event.listen(
-        engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON")
-    )
+    event.listen(engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON"))
     models.Base.metadata.create_all(engine)
     with Session(engine) as db:
         db.add(models.User(id="u_1", email="ali@example.com", name="Ali"))
@@ -82,9 +80,7 @@ def test_one_row_in_every_table(session: Session) -> None:
             difficulty=0.6,
         )
     )
-    session.add(
-        models.Mastery(user_id="u_1", sub_skill_id="reading.tfng", mastery=0.35)
-    )
+    session.add(models.Mastery(user_id="u_1", sub_skill_id="reading.tfng", mastery=0.35))
     session.commit()
     for table in models.Base.metadata.sorted_tables:
         assert session.execute(table.select()).first() is not None, table.name
@@ -109,9 +105,7 @@ def test_same_session_cannot_be_stored_twice(session: Session) -> None:
         (attempt(user_id="nobody"), "FOREIGN KEY"),
     ],
 )
-def test_bad_rows_are_refused(
-    session: Session, row: models.Base, constraint: str
-) -> None:
+def test_bad_rows_are_refused(session: Session, row: models.Base, constraint: str) -> None:
     session.add(row)
     with pytest.raises(IntegrityError, match=constraint):
         session.commit()

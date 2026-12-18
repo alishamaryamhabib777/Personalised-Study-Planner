@@ -153,9 +153,7 @@ def load_plan(db: Session, user_id: str) -> tuple[StudyPlan | None, list[Task]]:
     ).first()
     if plan is None:
         return None, []
-    rows = db.scalars(
-        select(PlanTask).where(PlanTask.plan_id == plan.id).order_by(PlanTask.date)
-    )
+    rows = db.scalars(select(PlanTask).where(PlanTask.plan_id == plan.id).order_by(PlanTask.date))
     return plan, [_task_from_row(row) for row in rows]
 
 
@@ -168,8 +166,7 @@ def save_plan(
         db.add(plan)
         db.flush()
     existing = {
-        row.id: row
-        for row in db.scalars(select(PlanTask).where(PlanTask.plan_id == plan.id))
+        row.id: row for row in db.scalars(select(PlanTask).where(PlanTask.plan_id == plan.id))
     }
     for task in tasks:
         row = existing.pop(task.id, None) or PlanTask(id=task.id, plan_id=plan.id)

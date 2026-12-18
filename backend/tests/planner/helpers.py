@@ -26,9 +26,7 @@ def answers(sub_skill: str, results: str, **changes: Any) -> list[dict[str, Any]
     return [base | {"correct": r == "1"} | changes for r in results]
 
 
-def attempt(
-    skill: str, band: float, day: date = MONDAY, **changes: Any
-) -> AttemptEvent:
+def attempt(skill: str, band: float, day: date = MONDAY, **changes: Any) -> AttemptEvent:
     codes = {
         "writing": ("tr", "cc", "lr", "gra"),
         "speaking": ("fc", "lr", "gra", "pr"),

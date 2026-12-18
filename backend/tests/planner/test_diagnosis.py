@@ -12,9 +12,7 @@ def test_priority_formula_and_order() -> None:
     criteria = {"tr": 6.0, "cc": 5.0, "lr": 6.5, "gra": 6.0}
     events = [attempt("writing", 6.0, criteria=criteria)]
     model = build_learner_model(events)
-    writing = [
-        w for w in diagnose(model, goal(), events) if w.sub_skill.skill == "writing"
-    ]
+    writing = [w for w in diagnose(model, goal(), events) if w.sub_skill.skill == "writing"]
     assert writing[0].sub_skill.id == "writing.cc"
     mastery = 0.35 + 0.3 * 5 / 9
     assert writing[0].priority == pytest.approx((7 - 5) * 0.25 * (1 - mastery))

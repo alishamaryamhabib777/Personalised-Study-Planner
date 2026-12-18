@@ -88,9 +88,7 @@ class LearnerGoal(Base):
     exam_date: Mapped[date]
     minutes_per_day: Mapped[int]
     days_off: Mapped[list[int]] = mapped_column(default=list)
-    updated_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), onupdate=func.now()
-    )
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 
 class SubSkill(Base):
@@ -111,9 +109,7 @@ class StudyPlan(Base):
     # Local date of the last overnight run, so each student gets one per day.
     last_nightly_on: Mapped[date | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), onupdate=func.now()
-    )
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 
 class PlanTask(Base):
@@ -187,11 +183,7 @@ class Mastery(Base):
     __table_args__ = (_between("mastery", 0, 1), _between("band_estimate", 0, 9))
 
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    sub_skill_id: Mapped[str] = mapped_column(
-        ForeignKey("sub_skills.id"), primary_key=True
-    )
+    sub_skill_id: Mapped[str] = mapped_column(ForeignKey("sub_skills.id"), primary_key=True)
     mastery: Mapped[float]
     band_estimate: Mapped[float | None]
-    updated_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), onupdate=func.now()
-    )
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

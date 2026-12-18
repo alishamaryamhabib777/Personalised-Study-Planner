@@ -88,9 +88,7 @@ def _error(message: str, status: int, details: Any = None) -> tuple[Response, in
 
 
 def _validation_details(error: ValidationError) -> Any:
-    return json.loads(
-        error.json(include_url=False, include_context=False, include_input=False)
-    )
+    return json.loads(error.json(include_url=False, include_context=False, include_input=False))
 
 
 def _task_json(task: Task) -> dict[str, Any]:
@@ -124,9 +122,9 @@ class OnboardingRequest(BaseModel):
     user_id: str
     module_type: Literal["academic", "general_training"]
     target_overall: Annotated[float, Field(ge=4, le=9, multiple_of=0.5)]
-    skill_targets: dict[
-        Literal["reading", "listening", "writing", "speaking"], Band
-    ] = Field(default_factory=dict)
+    skill_targets: dict[Literal["reading", "listening", "writing", "speaking"], Band] = Field(
+        default_factory=dict
+    )
     exam_date: date
     minutes_per_day: Annotated[int, Field(ge=15, le=240)]
     days_off: list[Annotated[int, Field(ge=0, le=6)]] = Field(default_factory=list)

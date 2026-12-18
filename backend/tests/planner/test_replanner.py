@@ -100,9 +100,7 @@ def test_goal_change_uses_the_new_limits() -> None:
 
 
 def make_task(sub_skill: str, day: date, minutes: int, priority: float) -> Task:
-    return Task(
-        day, TaskType.PRACTICE, SUB_SKILLS[sub_skill], minutes, priority, "reason"
-    )
+    return Task(day, TaskType.PRACTICE, SUB_SKILLS[sub_skill], minutes, priority, "reason")
 
 
 def test_missed_task_moves_to_next_day_with_room() -> None:

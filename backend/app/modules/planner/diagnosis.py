@@ -88,9 +88,9 @@ def find_cause(
 ) -> Cause | None:
     """Label the likely cause from the latest sessions of the skill."""
     rules = params.diagnosis
-    sessions = sorted(
-        (e for e in events if e.skill == sub.skill), key=lambda e: e.completed_at
-    )[-rules.recent_sessions :]
+    sessions = sorted((e for e in events if e.skill == sub.skill), key=lambda e: e.completed_at)[
+        -rules.recent_sessions :
+    ]
     if not sessions:
         return None
 

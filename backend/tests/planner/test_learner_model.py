@@ -68,9 +68,7 @@ def test_later_bands_are_blended() -> None:
 
 def test_history_order_does_not_matter() -> None:
     history = load_history()
-    assert build_learner_model(history[::-1], PARAMS) == build_learner_model(
-        history, PARAMS
-    )
+    assert build_learner_model(history[::-1], PARAMS) == build_learner_model(history, PARAMS)
 
 
 def test_overall_band_needs_all_four_skills() -> None:
