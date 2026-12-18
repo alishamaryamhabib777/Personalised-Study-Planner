@@ -1,13 +1,26 @@
+import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
-import { SpeakingExam } from "@/components/speaking/SpeakingExam";
+import { Card } from "@/components/ui";
 
-export default function SpeakingPage() {
-  // TODO: replace with the logged-in user's id once Syed's auth lands.
-  const userId = process.env.NEXT_PUBLIC_DEV_USER_ID ?? "u_1";
+const PRACTICE = [
+  { href: "/reading", label: "Reading" },
+  { href: "/listening", label: "Listening" },
+  { href: "/speaking", label: "Speaking" },
+];
+
+export default function HomePage() {
   return (
-    <AppShell currentPath="/speaking">
-      <h1>IELTS Speaking practice</h1>
-      <SpeakingExam userId={userId} />
+    <AppShell currentPath="/">
+      <h1>IELTS practice</h1>
+      <Card title="Choose a skill">
+        <ul>
+          {PRACTICE.map((p) => (
+            <li key={p.href}>
+              <Link href={p.href}>{p.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </AppShell>
   );
 }

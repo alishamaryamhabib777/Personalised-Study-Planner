@@ -1,8 +1,21 @@
 # frontend/ — Next.js + TypeScript
 
-> Placeholder. The shared component library and page layout are **Bisma's** shared duty. Each module then builds its own pages on top — see `../agents/README.md` for ownership.
+The shared component library and page layout are **Bisma's** shared duty. Each module builds its own pages on top; see `../agents/README.md` for ownership.
 
-## Planned structure
+## Run it
+
+Start the backend first (`../backend/README.md`), then:
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck  # strict TypeScript
+npm run build      # production build
+```
+
+Create an account at `/login`. Requests to `/api` are passed on to Flask (`next.config.mjs`). ESLint, Prettier and frontend tests are not set up yet.
+
+## Structure
 
 ```
 frontend/
