@@ -1,0 +1,32 @@
+{
+  "script": {
+    "title": "The History of Street Lighting",
+    "speakers": [{"name": "Lecturer", "gender": "female", "accent": "north_american"}],
+    "turns": [
+      {"speaker": "Lecturer", "text": "Good afternoon, everyone. Today, as part of our series on urban history, I'd like to look at something most of us walk past every night without noticing: the street light. I'll begin with the period before public lighting, then move on to gas, and finish with electricity and some current concerns."},
+      {"speaker": "Lecturer", "text": "For most of history, city streets after sunset were simply dark. Wealthy people who had to go out at night would hire a boy to walk ahead of them with a torch. Everyone else stayed at home, and in many towns the gates were locked at sunset."},
+      {"speaker": "Lecturer", "text": "The earliest organized lighting depended on private citizens. In several European cities, householders were ordered to hang a lantern outside their homes during the winter months. The rule was unpopular, mainly because candles were expensive, and many people ignored it."},
+      {"speaker": "Lecturer", "text": "The real change came with gas. Early in the 19th century, engineers learned how to produce gas from coal and send it through pipes under the street. London was among the first cities to adopt the system on a large scale, and others soon followed."},
+      {"speaker": "Lecturer", "text": "Gas lamps created a new occupation: the lamplighter. Every evening these workers walked a fixed route, carrying a long pole and a small ladder, and they returned at dawn to put the lamps out. On some routes one person looked after more than 70 lamps."},
+      {"speaker": "Lecturer", "text": "The effects on daily life were considerable. Shops stayed open later, theatres attracted bigger audiences, and factories could operate a night shift. Newspapers at the time claimed that crime had fallen, although historians point out that reliable records from those years are rare."},
+      {"speaker": "Lecturer", "text": "Electric lighting arrived toward the end of the century. The first electric street lights, known as arc lamps, were extremely bright. In fact, they were so harsh that they had to be mounted on tall towers, and some residents complained that they could not sleep."},
+      {"speaker": "Lecturer", "text": "Softer electric bulbs solved that problem, and by the 1930s electricity had replaced gas in most large cities. A few gas lamps have been kept for their historical value, and they are now popular with tourists."},
+      {"speaker": "Lecturer", "text": "Let me turn to the present. The majority of cities are now switching to LED lamps. Their chief advantage is that they use far less energy, and they also last much longer, which reduces maintenance costs."},
+      {"speaker": "Lecturer", "text": "However, there is a growing debate about light pollution. Artificial light at night can confuse migrating birds, and it reduces the number of insects, which in turn affects the plants that depend on them."},
+      {"speaker": "Lecturer", "text": "So what can be done? Some towns have fitted sensors, so that lamps become brighter only when somebody is passing. Others have chosen lamps with a warmer color, which seems to disturb wildlife less."},
+      {"speaker": "Lecturer", "text": "For next week, please read the chapter on public transportation, and think about how lighting and transport developed together. Thank you."}
+    ]
+  },
+  "questions": [
+    {"type": "note_completion", "max_words": 2, "question": "Before public lighting, rich people paid a boy to carry a ______", "answer_key": "torch", "evidence_sentence": "Wealthy people who had to go out at night would hire a boy to walk ahead of them with a torch.", "difficulty": 0.4},
+    {"type": "note_completion", "max_words": 2, "question": "Householders had to hang a ______ outside in winter", "answer_key": "lantern", "evidence_sentence": "In several European cities, householders were ordered to hang a lantern outside their homes during the winter months.", "difficulty": 0.4},
+    {"type": "note_completion", "max_words": 2, "question": "The rule was disliked because ______ cost a lot", "answer_key": "candles", "evidence_sentence": "The rule was unpopular, mainly because candles were expensive, and many people ignored it.", "difficulty": 0.5},
+    {"type": "note_completion", "max_words": 2, "question": "19th century: gas was made from ______", "answer_key": "coal", "evidence_sentence": "Early in the 19th century, engineers learned how to produce gas from coal and send it through pipes under the street.", "difficulty": 0.3},
+    {"type": "note_completion", "max_words": 2, "question": "Some lamplighters were responsible for over ______ lamps", "answer_key": "70", "evidence_sentence": "On some routes one person looked after more than 70 lamps.", "difficulty": 0.4},
+    {"type": "note_completion", "max_words": 2, "question": "Thanks to gas light, factories could run a ______", "answer_key": "night shift", "evidence_sentence": "Shops stayed open later, theatres attracted bigger audiences, and factories could operate a night shift.", "difficulty": 0.5},
+    {"type": "note_completion", "max_words": 2, "question": "Arc lamps were so bright that they were placed on ______", "answer_key": "tall towers", "accepted_variants": ["towers"], "evidence_sentence": "In fact, they were so harsh that they had to be mounted on tall towers, and some residents complained that they could not sleep.", "difficulty": 0.6},
+    {"type": "note_completion", "max_words": 2, "question": "Main benefit of LED lamps: they need less ______", "answer_key": "energy", "evidence_sentence": "Their chief advantage is that they use far less energy, and they also last much longer, which reduces maintenance costs.", "difficulty": 0.4},
+    {"type": "note_completion", "max_words": 2, "question": "Artificial light can confuse ______ and reduces insect numbers", "answer_key": "migrating birds", "accepted_variants": ["birds"], "evidence_sentence": "Artificial light at night can confuse migrating birds, and it reduces the number of insects, which in turn affects the plants that depend on them.", "difficulty": 0.6},
+    {"type": "note_completion", "max_words": 2, "question": "Some towns use ______ so that lamps brighten when people pass", "answer_key": "sensors", "evidence_sentence": "Some towns have fitted sensors, so that lamps become brighter only when somebody is passing.", "difficulty": 0.5}
+  ]
+}

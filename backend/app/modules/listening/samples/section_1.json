@@ -1,0 +1,51 @@
+{
+  "script": {
+    "title": "Booking a Cookery Course",
+    "speakers": [
+      {"name": "Grace", "gender": "female", "accent": "british"},
+      {"name": "Daniel", "gender": "male", "accent": "australian"}
+    ],
+    "turns": [
+      {"speaker": "Grace", "text": "Good morning, Riverside Cookery School. Grace speaking. How can I help?"},
+      {"speaker": "Daniel", "text": "Hi there. I saw your poster in the library and I'd like to book a place on one of your courses."},
+      {"speaker": "Grace", "text": "Lovely. Let me take a few details first, and then we can look at what's available. Could I have your full name, please?"},
+      {"speaker": "Daniel", "text": "Yes, it's Daniel Marsden. That's M, A, R, S, D, E, N."},
+      {"speaker": "Grace", "text": "Thank you, Daniel. And a phone number?"},
+      {"speaker": "Daniel", "text": "My mobile is 0771 555 019. I'm usually at work in the daytime, so it's best to send me a text message."},
+      {"speaker": "Grace", "text": "I'll make a note of that. Where are you travelling from?"},
+      {"speaker": "Daniel", "text": "I live in Oakfield, so it's only about 20 minutes by bus."},
+      {"speaker": "Grace", "text": "Perfect. Now, do you have any food allergies we should know about?"},
+      {"speaker": "Daniel", "text": "Just one. I can't eat peanuts. Everything else is fine."},
+      {"speaker": "Grace", "text": "That's important, so I'll tell the teacher. And how would you describe your level of cooking?"},
+      {"speaker": "Daniel", "text": "I'd say intermediate. Well, no, actually, put beginner. I can make pasta, but that's about it."},
+      {"speaker": "Grace", "text": "No problem at all. Right, we have three courses starting next month. The first is Italian Basics, which is on Tuesday evenings and costs 85 pounds."},
+      {"speaker": "Daniel", "text": "Tuesdays are difficult for me, I'm afraid. I have football training."},
+      {"speaker": "Grace", "text": "In that case, there's Bread Making, on Saturday mornings. It's 60 pounds, and it runs for 4 weeks."},
+      {"speaker": "Daniel", "text": "That sounds interesting. What's the third one?"},
+      {"speaker": "Grace", "text": "The third is Indian Street Food, on Thursday evenings. That one is 95 pounds, because the price includes a recipe book."},
+      {"speaker": "Daniel", "text": "Thursdays are fine, and I love Indian food. I'll take that one, please."},
+      {"speaker": "Grace", "text": "Great choice. It's taught in the main kitchen, and it begins on the 14th of May."},
+      {"speaker": "Daniel", "text": "And what time should I arrive?"},
+      {"speaker": "Grace", "text": "Class starts at 7, but please come at 6.45 on the first evening so that we can show you round."},
+      {"speaker": "Daniel", "text": "Will do. Is there anything I need to bring with me?"},
+      {"speaker": "Grace", "text": "We provide the aprons and all the ingredients. You just need to bring a container, so you can take your food home."},
+      {"speaker": "Daniel", "text": "Good idea. And is there somewhere to park, in case I drive?"},
+      {"speaker": "Grace", "text": "There's no parking at the school itself, but you can use the car park behind the cinema. It's free after 6."},
+      {"speaker": "Daniel", "text": "That's really helpful. Thanks very much, Grace."},
+      {"speaker": "Grace", "text": "You're welcome. We'll see you in May."}
+    ]
+  },
+  "questions": [
+    {"type": "form_completion", "max_words": 2, "question": "Surname: ______", "answer_key": "Marsden", "evidence_sentence": "Yes, it's Daniel Marsden.", "difficulty": 0.3},
+    {"type": "form_completion", "max_words": 2, "question": "Mobile number: ______", "answer_key": "0771 555 019", "evidence_sentence": "My mobile is 0771 555 019.", "difficulty": 0.4},
+    {"type": "form_completion", "max_words": 2, "question": "Lives in: ______", "answer_key": "Oakfield", "evidence_sentence": "I live in Oakfield, so it's only about 20 minutes by bus.", "difficulty": 0.4},
+    {"type": "form_completion", "max_words": 2, "question": "Food allergy: ______", "answer_key": "peanuts", "accepted_variants": ["peanut"], "evidence_sentence": "I can't eat peanuts.", "difficulty": 0.3},
+    {"type": "form_completion", "max_words": 2, "question": "Cooking level: ______", "answer_key": "beginner", "evidence_sentence": "Well, no, actually, put beginner.", "difficulty": 0.6},
+    {"type": "table_completion", "max_words": 2, "row": "Italian Basics", "column": "Day", "question": "______ evenings", "answer_key": "Tuesday", "accepted_variants": ["Tuesdays"], "evidence_sentence": "The first is Italian Basics, which is on Tuesday evenings and costs 85 pounds.", "difficulty": 0.3},
+    {"type": "table_completion", "max_words": 2, "row": "Bread Making", "column": "Price", "question": "£______", "answer_key": "60", "evidence_sentence": "It's 60 pounds, and it runs for 4 weeks.", "difficulty": 0.4},
+    {"type": "table_completion", "max_words": 2, "row": "Indian Street Food", "column": "Price includes", "question": "a ______", "answer_key": "recipe book", "evidence_sentence": "That one is 95 pounds, because the price includes a recipe book.", "difficulty": 0.5},
+    {"type": "note_completion", "max_words": 2, "question": "On the first evening, arrive at ______", "answer_key": "6.45", "accepted_variants": ["6.45 pm", "6.45pm", "18.45"], "evidence_sentence": "Class starts at 7, but please come at 6.45 on the first evening so that we can show you round.", "difficulty": 0.5},
+    {"type": "note_completion", "max_words": 2, "question": "Students should bring a ______", "answer_key": "container", "evidence_sentence": "You just need to bring a container, so you can take your food home.", "difficulty": 0.4},
+    {"type": "note_completion", "max_words": 2, "question": "Free parking after 6 behind the ______", "answer_key": "cinema", "evidence_sentence": "There's no parking at the school itself, but you can use the car park behind the cinema.", "difficulty": 0.4}
+  ]
+}

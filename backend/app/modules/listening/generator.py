@@ -1,0 +1,188 @@
+"""Listening sets: a script, its questions, and the recording."""
+
+import json
+import logging
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+from app.llm import get_chat_model
+
+from ..reading_listening.chain import (
+    GenerationError,
+    ask,
+    build_questions,
+    load_prompt,
+    number,
+    split_count,
+)
+from ..reading_listening.schemas import MAX_QUESTIONS, GenerateSettings, Question
+from ..reading_listening.sessions import Content
+from ..reading_listening.settings import pick_types
+from .audio import save_audio
+from .script import Script, find_turn
+from .tts import Recording, get_synthesizer, record
+
+log = logging.getLogger(__name__)
+HERE = Path(__file__).parent
+DEFAULT_COUNT = 10
+QUESTION_TIME_SEC = 30  # to read the questions before the recording starts
+
+
+@dataclass(frozen=True)
+class Section:
+    label: str
+    situation: str
+    speakers: str
+    types: tuple[str, ...]
+
+
+# The MVP is Sections 1 and 4. 2 and 3 work with an LLM but have no sample set.
+SECTIONS = {
+    1: Section(
+        "Section 1: everyday conversation",
+        "a conversation in an everyday situation, such as booking or asking for information.",
+        "two people with different accents",
+        ("form_completion", "table_completion", "note_completion"),
+    ),
+    2: Section(
+        "Section 2: everyday monologue",
+        "one person giving practical information, such as a guide describing local facilities.",
+        "one person",
+        ("note_completion", "table_completion"),
+    ),
+    3: Section(
+        "Section 3: academic discussion",
+        "students discussing an assignment, with or without their tutor.",
+        "two or three people with different accents",
+        ("note_completion", "table_completion"),
+    ),
+    4: Section(
+        "Section 4: academic lecture",
+        "part of a university lecture on an academic subject.",
+        "one lecturer",
+        ("note_completion",),
+    ),
+}
+RULES = {
+    "form_completion": '"question" is one line of a form: a label and a gap written as ______, '
+    'e.g. "Postcode: ______".',
+    "note_completion": '"question" is one line of notes with a gap written as ______.',
+    "table_completion": '"question" is the cell text with a gap written as ______. "row" and '
+    '"column" are the headings of that cell. The questions together form one table.',
+}
+_ANSWER_RULE = (
+    ' "answer_key" is words exactly as spoken in the text: at most two words and/or a number. '
+    "List the questions in the order the answers are heard."
+)
+
+
+def _sample(section: int) -> tuple[Script, list[dict[str, Any]]]:
+    path = HERE / "samples" / f"section_{section}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return Script.model_validate(data["script"]), data["questions"]
+
+
+def _record(script: Script) -> Recording | None:
+    try:
+        synthesizer = get_synthesizer()
+        return record(synthesizer, script.speakers, script.turns) if synthesizer else None
+    except Exception as error:  # any provider or network failure
+        log.exception("Text-to-speech failed")
+        raise GenerationError("text-to-speech failed") from error
+
+
+def _pick_section(settings: GenerateSettings) -> int:
+    if settings.section:
+        return settings.section
+    asked = settings.sub_skill or "".join(settings.question_types)
+    # Notes and maps alone suit the lecture; everything else suits Section 1.
+    lecture = asked and "form" not in asked and "table" not in asked
+    return 4 if lecture else 1
+
+
+def generate(settings: GenerateSettings) -> Content:
+    section = _pick_section(settings)
+    types, notice = pick_types("listening", settings, default=SECTIONS[section].types)
+    total = min(settings.question_count or DEFAULT_COUNT, MAX_QUESTIONS)
+    counts = split_count(total, types)
+
+    llm = get_chat_model()
+    stats: dict[str, int] = {}
+    if llm is None:
+        if section in (2, 3):
+            raise GenerationError("Sections 2 and 3 need an LLM; set LLM_PROVIDER")
+        script, rows = _sample(section)
+        questions = [
+            Question(id="", sub_skill=f"listening.{t}", **row)
+            for t, count in counts.items()
+            for row in [r for r in rows if r["type"] == t][:count]
+        ]
+        if not questions:
+            raise GenerationError(f"the Section {section} sample has no {types[0]} questions")
+    else:
+        details = SECTIONS[section]
+        prompt = load_prompt(
+            HERE / "prompts" / "script.md",
+            section=section,
+            situation=details.situation,
+            topic=settings.topic,
+            difficulty=settings.difficulty,
+            speakers=details.speakers,
+            facts=total + 4,
+        )
+        script = ask(llm, prompt, Script)
+        rules = {t: rule + _ANSWER_RULE for t, rule in RULES.items()}
+        built = build_questions(
+            llm, "listening", script.source(), counts, settings.difficulty, rules
+        )
+        questions, stats = built.questions, built.stats
+
+    # Answers are heard in question order, as in the exam.
+    turn_of = {id(q): find_turn(script.turns, q.evidence_sentence) for q in questions}
+    questions = [q for q in questions if turn_of[id(q)] is not None]
+    if not questions:
+        raise GenerationError("no question could be matched to the script")
+    questions.sort(key=lambda q: turn_of[id(q)])
+    number(questions)
+    return _content(section, script, questions, notice, stats, sample=llm is None)
+
+
+def _content(
+    section: int,
+    script: Script,
+    questions: list[Question],
+    notice: str | None,
+    stats: dict[str, int],
+    sample: bool,
+) -> Content:
+    recording = _record(script)
+    transcript: list[dict[str, Any]] = [t.model_dump() for t in script.turns]
+    public: dict[str, Any] = {
+        "source": "sample" if sample else "generated",
+        "title": script.title,
+        "section": section,
+        "section_label": SECTIONS[section].label,
+        "question_time_sec": QUESTION_TIME_SEC,
+        "has_audio": recording is not None,
+        "notice": notice,
+    }
+    private: dict[str, Any] = {"transcript": transcript}
+    if recording:
+        for turn, (start, end) in zip(transcript, recording.times, strict=True):
+            turn |= {"start_sec": start, "end_sec": end}
+        private["timestamps"] = {
+            q.id: {
+                key: transcript[find_turn(script.turns, q.evidence_sentence)][key]
+                for key in ("start_sec", "end_sec")
+            }
+            for q in questions
+        }
+        private["audio"] = f"{uuid4().hex}.wav"
+        save_audio(private["audio"], recording.wav)
+    else:
+        # Development only: without TTS the browser reads the script aloud.
+        accents = {s.name: s.accent for s in script.speakers}
+        public["browser_script"] = [t | {"accent": accents[t["speaker"]]} for t in transcript]
+    return Content(f"section_{section}", public, private, questions, stats)

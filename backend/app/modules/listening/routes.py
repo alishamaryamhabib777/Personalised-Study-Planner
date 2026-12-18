@@ -4,10 +4,22 @@ Sections: everyday conversation, everyday monologue, academic discussion,
 academic lecture. Attempts emit ``items[]`` events (criteria=null).
 """
 
-from flask import jsonify, request
-from flask_jwt_extended import jwt_required
+import io
 
+from flask import jsonify, send_file
+
+from app.identity import current_user_id
+
+from ..reading_listening.http import (
+    api_errors,
+    content_response,
+    generate_response,
+    submit_response,
+)
+from ..reading_listening.sessions import RequestError, load_content
 from . import bp
+from .audio import load_audio
+from .generator import generate as generate_listening
 
 
 @bp.get("/ping")
@@ -16,25 +28,35 @@ def ping():
 
 
 @bp.post("/generate")
-@jwt_required()
+@api_errors
 def generate():
-    """Generate a section script + questions, then TTS the audio.
+    """Make a recording and questions. The same optional settings as Reading, plus
+    section (1-4)."""
+    return generate_response("listening", generate_listening)
 
-    TODO(M1): script chain -> question generator -> Google Cloud TTS
-    (multi-speaker, GB/AU/NA accents) -> Cloud Storage URL + timestamps.
-    Settings example: {"section": 1|2|3|4, "question_types": [...],
-    "difficulty": 0.5}
-    """
-    settings = request.get_json(silent=True) or {}
-    return jsonify({"error": "not implemented", "settings": settings}), 501
+
+@bp.get("/content/<content_id>")
+@api_errors
+def content(content_id: str):
+    """Open content that was generated earlier, e.g. overnight by the planner."""
+    return content_response("listening", content_id)
+
+
+@bp.get("/audio/<content_id>")
+@api_errors
+def audio(content_id: str):
+    """The recording. An <audio> tag cannot send a login token, so the page
+    fetches this and plays the blob."""
+    item = load_content("listening", current_user_id(), content_id)
+    name = item.answer_key.get("audio")
+    wav = load_audio(name) if name else None
+    if wav is None:
+        raise RequestError("this content has no recording", 404)
+    return send_file(io.BytesIO(wav), mimetype="audio/wav")
 
 
 @bp.post("/submit")
-@jwt_required()
+@api_errors
 def submit():
-    """Score an attempt; emit one attempt event.
-
-    TODO(M1): variant/word-limit checking -> raw->band via config table
-    -> POST /api/planner/events.
-    """
-    return jsonify({"error": "not implemented"}), 501
+    """Score the answers and send one attempt event."""
+    return submit_response("listening")

@@ -1,0 +1,6 @@
+{
+  "_note": "Google Cloud Text-to-Speech voice names, by accent and gender. Two each, so two speakers with the same accent sound different.",
+  "british": {"female": ["en-GB-Neural2-A", "en-GB-Neural2-C"], "male": ["en-GB-Neural2-B", "en-GB-Neural2-D"]},
+  "australian": {"female": ["en-AU-Neural2-A", "en-AU-Neural2-C"], "male": ["en-AU-Neural2-B", "en-AU-Neural2-D"]},
+  "north_american": {"female": ["en-US-Neural2-C", "en-US-Neural2-F"], "male": ["en-US-Neural2-A", "en-US-Neural2-D"]}
+}
