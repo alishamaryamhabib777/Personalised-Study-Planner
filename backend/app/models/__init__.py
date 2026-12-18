@@ -1,5 +1,9 @@
-"""Import every model here so Flask-Migrate sees them."""
+"""Core tables.
 
-from .user import User
+PROVISIONAL: when Tahreem's branch lands, take their version of this file and
+delete user.py. It exports the same names (Base, User) with the same columns.
+"""
 
-__all__ = ["User"]
+from .user import Base, User
+
+__all__ = ["Base", "User"]
