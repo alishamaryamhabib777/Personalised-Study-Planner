@@ -1,0 +1,22 @@
+.m1-columns { display: grid; gap: 1.25rem; align-items: start; }
+.m1-page .ui-card + .ui-card, .m1-page .ui-card + .ui-btn { margin-top: 1rem; }
+.m1-passage { line-height: 1.65; }
+@media (min-width: 900px) {
+  .m1-columns { grid-template-columns: 1fr 1fr; }
+  .m1-passage { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+.m1-instructions { margin: 1.25rem 0 0.5rem; }
+.m1-instructions p { margin: 0.25rem 0; color: var(--ui-muted); }
+.m1-question { display: flex; gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--ui-border); }
+.m1-question > :last-child { flex: 1; min-width: 0; }
+.m1-question select { width: 100%; margin-top: 0.3rem; }
+.m1-number { font-weight: 700; min-width: 1.5rem; }
+.m1-choices { border: 0; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.m1-choices legend { padding: 0; margin-bottom: 0.4rem; }
+.m1-gap { width: 11rem; max-width: 100%; }
+.m1-table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
+.m1-table th, .m1-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--ui-border); }
+.m1-answer { border-left: 3px solid var(--ui-border); padding: 0.25rem 0 0.75rem 0.75rem; margin-bottom: 0.75rem; }
+.m1-answer p { margin: 0.25rem 0; }
+.m1-answer--right { border-color: var(--ui-good); }
+.m1-answer--wrong { border-color: var(--ui-danger); }

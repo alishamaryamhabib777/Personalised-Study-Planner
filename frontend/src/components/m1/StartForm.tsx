@@ -1,0 +1,82 @@
+"use client";
+
+import type { FormEvent } from "react";
+import { Button, Card, TextField } from "@/components/ui";
+import type { Settings } from "@/lib/m1Api";
+
+export interface StartFormProps {
+  title: string;
+  /** Question types to choose from, as [id, name]. Reading only. */
+  types?: [string, string][];
+  /** Listening only. */
+  sections?: [number, string][];
+  busy: boolean;
+  onStart: (settings: Settings) => void;
+}
+
+export function StartForm({ title, types = [], sections, busy, onStart }: StartFormProps) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const type = String(form.get("type") ?? "");
+    const section = Number(form.get("section") ?? 0);
+    onStart({
+      topic: String(form.get("topic") ?? "").trim() || undefined,
+      question_types: type ? [type] : undefined,
+      difficulty: Number(form.get("difficulty")),
+      timed: form.get("timed") === "on",
+      section: section || undefined,
+    });
+  }
+
+  return (
+    <Card title={title}>
+      <form onSubmit={submit}>
+        <TextField label="Topic" name="topic" placeholder="science" maxLength={80} hint="Leave empty for science" />
+        {sections ? (
+          <label className="ui-field">
+            <span className="ui-field__label">Section</span>
+            <select name="section" className="ui-field__input" defaultValue={sections[0][0]}>
+              {sections.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <label className="ui-field">
+            <span className="ui-field__label">Question type</span>
+            <select name="type" className="ui-field__input" defaultValue="">
+              <option value="">All types</option>
+              {types.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="ui-field">
+          <span className="ui-field__label">Difficulty</span>
+          <select name="difficulty" className="ui-field__input" defaultValue="0.5">
+            <option value="0.3">Easy</option>
+            <option value="0.5">Medium</option>
+            <option value="0.8">Hard</option>
+          </select>
+        </label>
+        {sections ? null : (
+          <p>
+            <label>
+              <input type="checkbox" name="timed" /> Exam timing (90 seconds per question)
+            </label>
+          </p>
+        )}
+        <Button type="submit" loading={busy}>
+          Start
+        </Button>
+        {busy ? <p role="status">Preparing your questions. This can take a minute.</p> : null}
+      </form>
+    </Card>
+  );
+}
