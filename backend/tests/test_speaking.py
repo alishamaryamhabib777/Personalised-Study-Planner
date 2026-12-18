@@ -15,23 +15,23 @@ def make_tokens(words: list[str], gaps: dict[int, float] | None = None) -> list[
 
 
 def test_fillers_counted():
-    f, _ = analyze(make_tokens("so um i went home you know".split()))
+    f, _ = analyze(make_tokens(["so", "um", "i", "went", "home", "you", "know"]))
     assert f.fillers == 2
 
 
 def test_like_not_filler_when_verb():
-    f, _ = analyze(make_tokens("i like football".split()))
+    f, _ = analyze(make_tokens(["i", "like", "football"]))
     assert f.fillers == 0
 
 
 def test_long_pause_counted_and_marked():
-    f, marks = analyze(make_tokens("i went to the shop".split(), gaps={3: 1.5}))
+    f, marks = analyze(make_tokens(["i", "went", "to", "the", "shop"], gaps={3: 1.5}))
     assert f.pauses_over_1s == 1
     assert marks[3]["pause_before"] is True
 
 
 def test_self_correction_repeat_and_marker():
-    f, _ = analyze(make_tokens("i went went to the i mean the shop".split()))
+    f, _ = analyze(make_tokens(["i", "went", "went", "to", "the", "i", "mean", "the", "shop"]))
     assert f.self_corrections == 2
 
 
@@ -48,15 +48,49 @@ def test_round_half():
 
 
 def test_bands_valid_half_steps():
-    f, _ = analyze(make_tokens("well i think that because it is useful".split()))
+    f, _ = analyze(make_tokens(["well", "i", "think", "that", "because", "it", "is", "useful"]))
     result = predict(f)
     for band in [result["overall"], *result["criteria"].values()]:
         assert 0 <= band <= 9 and (band * 2) % 1 == 0
 
 
 def test_more_fillers_lower_fluency():
-    clean = "i enjoy reading because it helps me relax after a long day at work".split()
-    messy = "um i enjoy um reading um because it uh helps me um relax after uh a long day".split()
+    clean = [
+        "i",
+        "enjoy",
+        "reading",
+        "because",
+        "it",
+        "helps",
+        "me",
+        "relax",
+        "after",
+        "a",
+        "long",
+        "day",
+        "at",
+        "work",
+    ]
+    messy = [
+        "um",
+        "i",
+        "enjoy",
+        "um",
+        "reading",
+        "um",
+        "because",
+        "it",
+        "uh",
+        "helps",
+        "me",
+        "um",
+        "relax",
+        "after",
+        "uh",
+        "a",
+        "long",
+        "day",
+    ]
     good, _ = analyze(make_tokens(clean))
     bad, _ = analyze(make_tokens(messy))
     assert predict(bad)["criteria"]["fc"] < predict(good)["criteria"]["fc"]

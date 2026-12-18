@@ -39,9 +39,7 @@ def fluency_band(f: Features) -> float:
             score -= 2.0
         elif f.wpm < 100:
             score -= 1.0
-        elif f.wpm < 120:
-            score -= 0.5
-        elif f.wpm > 200:
+        elif f.wpm < 120 or f.wpm > 200:
             score -= 0.5
     score -= min(2.0, 0.25 * max(0.0, f.fillers / mins - 1.5))
     score -= min(2.0, 0.5 * max(0.0, f.pauses_over_1s / mins - 1.5))

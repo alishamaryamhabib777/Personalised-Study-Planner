@@ -99,10 +99,13 @@ def analyze(
             self_corrections += 1
             marks[i]["self_correction"] = marks[i + 1]["self_correction"] = True
             i += 1
-        elif w == "sorry" or (w == "or" and nxt == "rather"):
-            self_corrections += 1
-            marks[i]["self_correction"] = True
-        elif i > 0 and w == prev and w not in REPEAT_IGNORE:
+        elif (
+            w == "sorry"
+            or (w == "or" and nxt == "rather")
+            or i > 0
+            and w == prev
+            and w not in REPEAT_IGNORE
+        ):
             self_corrections += 1
             marks[i]["self_correction"] = True
         i += 1
