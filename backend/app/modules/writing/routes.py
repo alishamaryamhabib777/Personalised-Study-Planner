@@ -4,7 +4,8 @@ Attempts emit ``criteria`` events (items=[]): tr, cc, lr, gra.
 """
 
 from flask import jsonify, request
-from flask_jwt_extended import jwt_required
+
+from app.identity import current_user_id
 
 from . import bp
 
@@ -15,7 +16,6 @@ def ping():
 
 
 @bp.post("/generate")
-@jwt_required()
 def generate():
     """Generate a Task 1 / Task 2 prompt.
 
@@ -24,16 +24,17 @@ def generate():
     Settings example: {"task": 1|2, "chart": "line|bar|pie",
     "essay_type": "opinion|discussion|...", "module_type": "academic"}
     """
+    current_user_id()  # the student; 401 without a login
     settings = request.get_json(silent=True) or {}
     return jsonify({"error": "not implemented", "settings": settings}), 501
 
 
 @bp.post("/submit")
-@jwt_required()
 def submit():
     """Score an essay on the four criteria; emit one attempt event.
 
     TODO(M2): rubric scorer (median of 3) -> sentence-level feedback
     -> POST /api/planner/events.
     """
+    current_user_id()
     return jsonify({"error": "not implemented"}), 501
