@@ -134,7 +134,6 @@ If a cross-module interface isn't implemented yet, build a stub — never sit bl
 3. **Should mastery update per question or per session?** The current rule updates after every question, so the last few answers dominate. With 4 of 8 correct, starting at 0.5, mastery ends at 0.21 if the correct answers came first and 0.79 if they came last. Using the session's average gives 0.50 either way.
 4. **Does the planner need to know Writing Task 1 from Task 2?** Task 2 counts double, but the event does not say which task was done.
 5. **Are the Listening IDs right for Sections 1 and 4?** Syed proposes keeping map and plan completion for Phase 2, since it belongs to Section 2. The list above already does this.
-6. **Speaking `module_type`:** the Speaking form accepts `"general"`, but events must say `"general_training"`. Bisma to update.
 
 ## Sign-off
 

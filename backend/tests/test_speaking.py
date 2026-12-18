@@ -149,3 +149,11 @@ def test_submit_reaches_real_planner(client):
     )
     assert r.status_code == 200
     assert r.json["planner"]["status"] == "accepted"
+
+
+def test_module_type_follows_the_contract(client):
+    body = {"user_id": "u_1", "session_id": "s_gt", "transcript": "I like my town"}
+    good = client.post("/api/speaking/submit", json=body | {"module_type": "general_training"})
+    assert good.status_code == 200
+    bad = client.post("/api/speaking/submit", json=body | {"module_type": "general"})
+    assert bad.status_code == 422

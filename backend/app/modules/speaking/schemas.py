@@ -13,7 +13,7 @@ class WordIn(BaseModel):
 class SubmitRequest(BaseModel):
     user_id: str
     session_id: str
-    module_type: Literal["academic", "general"] = "academic"
+    module_type: Literal["academic", "general_training"] = "academic"
     duration_sec: int | None = Field(default=None, ge=0)
     words: list[WordIn] = []
     transcript: str | None = None
