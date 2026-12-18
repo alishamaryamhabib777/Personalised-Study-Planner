@@ -6,12 +6,12 @@ import pytest
 from app.modules.planner.events import AttemptEvent, parse_event
 from app.modules.planner.learner_model import (
     LearnerModel,
-    MasteryParams,
     apply_event,
     build_learner_model,
     overall_band,
     round_band,
 )
+from app.modules.planner.params import MasteryParams
 
 FIXTURES = Path(__file__).parent / "fixtures"
 PARAMS = MasteryParams(recency_weight=0.3, initial_mastery=0.5)

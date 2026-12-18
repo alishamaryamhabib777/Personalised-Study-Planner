@@ -134,6 +134,7 @@ class PlanTask(Base):
     priority: Mapped[float] = mapped_column(default=0.0)
     settings: Mapped[dict[str, Any]] = mapped_column(default=dict)
     content_item_id: Mapped[str | None]
+    moved_from: Mapped[date | None]
     status: Mapped[str] = mapped_column(default="pending")
     reason: Mapped[str] = mapped_column(Text)
 

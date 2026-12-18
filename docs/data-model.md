@@ -35,6 +35,7 @@ users ─┬─ learner_goals
 - `settings`: what the content agent sends to `/generate`, e.g. `{"question_count": 8, "difficulty": 0.5, "topic": "science", "timed": true}`
 - `reason`: the "why this task" note; always required
 - `skill` is empty only for a full mock
+- `moved_from`: the original date, if the task was missed and moved to a later day
 
 The diagnostic is stored as four tasks, one per skill, so a student can stop and continue later.
 
@@ -48,6 +49,32 @@ Implemented in `backend/app/modules/planner/learner_model.py`; the numbers are i
 - Skill bands are calculated from `attempts`, so they need no table of their own.
 
 The starting value of 0.5 and the band blending are our choices; the requirements do not define them.
+
+## Planning rules
+
+Implemented in `diagnosis.py`, `planner.py` and `replanner.py` in `backend/app/modules/planner/`. The numbers are in `config/planner.json`.
+
+**Diagnosis:** priority = gap to target × weight × (1 − mastery). The likely cause comes from the last 3 sessions of the skill, using the first rule that matches:
+
+| Cause | Reading and Listening | Writing and Speaking |
+|---|---|---|
+| `time_pressure` | Average time is over 1.2 × exam pace (90 s Reading, 45 s Listening) | Not detected: the event has no timing per task |
+| `language_level` | Under 50% correct in every question type tried (at least two) | `lr`, `gra`, `pr` |
+| `careless_error` | At least 60% correct, and half or more of the mistakes are on easy questions | Not detected |
+| `question_type_gap` | Any other mistakes | `tr`, `cc`, `fc` |
+
+**Planner:** each study day gets at most one 10-minute review, then practice up to the daily limit. The highest priority goes first, but sub-skills practised in the last 7 days count for less, so the others get a turn. The final 7 days use 70% of the limit and add no new Reading or Listening question types.
+
+**Re-planner:**
+
+| Event | What changes |
+|---|---|
+| Attempt scored | Days from tomorrow are refilled. Drills and moved tasks stay where they are. |
+| Top weakness is unchanged and its mastery fell | A 15-minute drill is added on the next study day |
+| Skill reaches its target | Only light reviews remain, at most one every 3 study days |
+| Task missed | It moves to the next day with room. If no day has room, less important tasks are dropped to fit it. If it is the least important, it is not moved. |
+| Cause is time pressure | The next practice in that skill is timed |
+| Goal changed | Every day from tomorrow is planned again |
 
 ## For Syed: connecting this to Flask
 

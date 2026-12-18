@@ -1,4 +1,25 @@
 {
-  "recency_weight": 0.3,
-  "initial_mastery": 0.5
+  "mastery": {
+    "recency_weight": 0.3,
+    "initial_mastery": 0.5
+  },
+  "diagnosis": {
+    "recent_sessions": 3,
+    "seconds_per_question": {"reading": 90, "listening": 45},
+    "slow_factor": 1.2,
+    "low_accuracy": 0.5,
+    "good_accuracy": 0.6,
+    "easy_difficulty": 0.5
+  },
+  "planning": {
+    "session_minutes": {"reading": 20, "listening": 15, "writing": 40, "speaking": 15},
+    "min_task_minutes": 10,
+    "review_minutes": 10,
+    "drill_minutes": 15,
+    "review_gaps_days": [3, 7, 14],
+    "light_review_every_study_days": 3,
+    "balance_window_days": 7,
+    "final_days": 7,
+    "final_load": 0.7
+  }
 }

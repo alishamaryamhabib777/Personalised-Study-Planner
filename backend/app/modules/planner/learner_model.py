@@ -3,29 +3,15 @@
 Pure functions with no database or Flask, so the rules can be tested directly.
 """
 
-import json
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from app.modules.planner.events import AttemptEvent
-from app.modules.planner.taxonomy import CONFIG_DIR, SKILLS
+from app.modules.planner.params import PARAMS, MasteryParams
+from app.modules.planner.taxonomy import SKILLS
 
 MAX_BAND = 9
-
-
-@dataclass(frozen=True)
-class MasteryParams:
-    recency_weight: float  # share given to the newest result
-    initial_mastery: float  # used before the first result
-
-
-def load_params() -> MasteryParams:
-    text = (CONFIG_DIR / "planner.json").read_text(encoding="utf-8")
-    return MasteryParams(**json.loads(text))
-
-
-DEFAULT_PARAMS = load_params()
 
 
 @dataclass(frozen=True)
@@ -60,7 +46,7 @@ def _blend(old: float, new: float, weight: float) -> float:
 
 
 def apply_event(
-    model: LearnerModel, event: AttemptEvent, params: MasteryParams = DEFAULT_PARAMS
+    model: LearnerModel, event: AttemptEvent, params: MasteryParams = PARAMS.mastery
 ) -> LearnerModel:
     """Return the model after one event. A repeated session_id changes nothing."""
     if event.session_id in model.session_ids:
@@ -97,7 +83,7 @@ def apply_event(
 
 
 def build_learner_model(
-    events: Iterable[AttemptEvent], params: MasteryParams = DEFAULT_PARAMS
+    events: Iterable[AttemptEvent], params: MasteryParams = PARAMS.mastery
 ) -> LearnerModel:
     """Rebuild one student's model from history, oldest attempt first.
 
