@@ -10,6 +10,14 @@ class WordIn(BaseModel):
     confidence: float | None = Field(default=None, ge=0, le=1)
 
 
+class GenerateRequest(BaseModel):
+    """What is saved with the session. Other settings go to bank.build_session."""
+
+    module_type: Literal["academic", "general_training"] = "academic"
+    difficulty: float = Field(default=0.5, ge=0, le=1)
+    planned_task_id: str | None = Field(default=None, max_length=64)
+
+
 class SubmitRequest(BaseModel):
     session_id: str
     module_type: Literal["academic", "general_training"] = "academic"

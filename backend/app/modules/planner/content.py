@@ -83,8 +83,7 @@ class FlaskGenerator:
     def generate(self, skill: str, request: dict[str, Any]) -> str:
         response = self.app.test_client().post(f"/api/{skill}/generate", json=request)
         body = response.get_json(silent=True) or {}
-        # The contract asks for content_id; session_id is what Speaking sends today.
-        content_id = body.get("content_id") or body.get("session_id")
+        content_id = body.get("content_id")
         if response.status_code >= 400 or not isinstance(content_id, str):
             raise GenerateError(f"{skill} /generate answered {response.status_code}")
         return content_id

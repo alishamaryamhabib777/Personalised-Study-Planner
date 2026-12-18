@@ -117,7 +117,7 @@ def build_session(settings: dict[str, Any] | None = None) -> dict[str, Any]:
     card = rng.choice(cards)
 
     return {
-        "session_id": f"s_{uuid.uuid4().hex[:8]}",
+        "session_id": f"s_{uuid.uuid4().hex}",
         "settings": settings,
         "part1": {"topic": topic, "minutes": "4-5", "questions": part1},
         "part2": {

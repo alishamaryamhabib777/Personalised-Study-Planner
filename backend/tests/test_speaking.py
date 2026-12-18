@@ -168,3 +168,12 @@ def test_student_cannot_submit_for_another(browser, auth_headers):
     body = {"user_id": "u_1", "session_id": "s_x", "transcript": "I like my town"}
     resp = browser.post("/api/speaking/submit", json=body, headers=auth_headers)
     assert resp.status_code == 403
+
+
+def test_planned_session_can_be_opened_later(client, browser, auth_headers):
+    request = {"user_id": "u_1", "planned_task_id": "t_1", "sub_skill": "speaking.fc"}
+    made = client.post("/api/speaking/generate", json=request).json
+    path = f"/api/speaking/content/{made['content_id']}"
+    assert client.get(f"{path}?user_id=u_1").json == made
+    assert made["planned_task_id"] == "t_1"
+    assert browser.get(path, headers=auth_headers).status_code == 404  # someone else's

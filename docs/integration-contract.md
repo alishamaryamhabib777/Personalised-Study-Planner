@@ -79,7 +79,7 @@ Every night the planner's content agent calls `POST /api/{skill}/generate` once 
 - `question_count`: Reading and Listening only
 - Modules may ignore fields they do not use, and must accept requests from students without these fields.
 
-The reply must include `"content_id"`: the id the module needs to open this content when the student starts the task. Speaking currently replies with `session_id`, which the planner also accepts until the reply is updated. If a module fails 3 times, the task stays without content, and the module should generate content when the student starts it.
+The reply must include `"content_id"`: the id the module needs to open this content when the student starts the task. Open it with `GET /api/{skill}/content/<content_id>`. If a module fails 3 times, the task stays without content, and the module should generate content when the student starts it.
 
 ## Sub-skills
 
