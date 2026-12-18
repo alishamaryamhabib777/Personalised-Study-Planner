@@ -12,6 +12,7 @@ import math
 from typing import Any
 
 from .analysis import Features
+from .llm import llm_judge
 
 DEFAULT_WPM_NO_TIMING = 130  # used to estimate rates when there is no timing data
 
@@ -67,14 +68,6 @@ def pronunciation_band(f: Features) -> float:
     return round_half(_clamp(4.0 + _clamp((f.avg_confidence - 0.6) / 0.35, 0, 1) * 4.5, 2.0, 9.0))
 
 
-def llm_judge(transcript: str, features: Features) -> dict[str, float] | None:
-    """TODO: call the LLM (LangChain) with the public band descriptors + anchor transcripts.
-
-    Return {"fc": .., "lr": .., "gra": .., "pr": ..} or None while this is a stub.
-    """
-    return None
-
-
 def predict(f: Features, transcript: str = "") -> dict[str, Any]:
     measured = {
         "fc": fluency_band(f),
@@ -84,7 +77,9 @@ def predict(f: Features, transcript: str = "") -> dict[str, Any]:
     }
     llm = llm_judge(transcript, f)
     if llm:
-        criteria = {k: round_half(0.6 * measured[k] + 0.4 * llm[k]) for k in measured}
+        criteria = {
+            k: round_half(0.6 * v + 0.4 * llm[k]) if k in llm else v for k, v in measured.items()
+        }
     else:
         criteria = measured
 

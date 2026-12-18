@@ -10,7 +10,9 @@ from .analysis import Token, analyze, tokens_from_transcript
 from .band import predict
 from .bank import build_session
 from .events import emit_attempt_event
+from .llm import model_answer
 from .schemas import SubmitRequest
+from .stt import SttNotConfigured, transcribe
 
 bp = Blueprint("speaking", __name__)
 
@@ -63,6 +65,21 @@ def submit():
         error_tags=result["error_tags"],
         features=asdict(features),
         highlighted_transcript=marks,
-        model_answer=None,  # TODO: LLM-written band-8 model answer for the same question
+        model_answer=model_answer(body.question) if body.question else None,
         planner=planner,
     )
+
+
+@bp.post("/transcribe")
+def transcribe_audio():
+    """multipart/form-data with an `audio` file -> word timestamps for /submit."""
+    file = request.files.get("audio")
+    if file is None:
+        return jsonify(error="send the recording as form field 'audio'"), 400
+    try:
+        words = transcribe(file.read(), file.filename or "audio.webm")
+    except SttNotConfigured as exc:
+        return jsonify(error=str(exc)), 501
+    except Exception as exc:  # noqa: BLE001 - provider/network failures
+        return jsonify(error=f"speech-to-text failed: {exc}"), 502
+    return jsonify(words=words)

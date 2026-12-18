@@ -18,6 +18,7 @@ class SubmitRequest(BaseModel):
     words: list[WordIn] = []
     transcript: str | None = None
     planned_task_id: str | None = None
+    question: str | None = None  # Part 2 cue-card topic; used for the band-8 model answer
 
     @model_validator(mode="after")
     def need_words_or_transcript(self) -> "SubmitRequest":
