@@ -87,7 +87,7 @@ The official list, with weights, is `backend/app/modules/planner/config/sub_skil
 | Skill | IDs in the MVP | Reserved for Phase 2 |
 |---|---|---|
 | Reading | `reading.mcq`, `reading.tfng`, `reading.matching_headings`, `reading.sentence_completion`, `reading.short_answer` | `reading.ynng`, `reading.matching_information`, `reading.summary_completion`, `reading.diagram_labelling` |
-| Listening | `listening.form_completion`, `listening.note_completion`, `listening.table_completion`, `listening.map_plan_completion` | |
+| Listening | `listening.form_completion`, `listening.note_completion`, `listening.table_completion` | `listening.map_plan_completion` |
 | Writing | `writing.tr`, `writing.cc`, `writing.lr`, `writing.gra` | |
 | Speaking | `speaking.fc`, `speaking.lr`, `speaking.gra`, `speaking.pr` | |
 
@@ -132,7 +132,7 @@ If a cross-module interface isn't implemented yet, build a stub — never sit bl
 2. **What band does a short drill get?** The conversion table needs a score out of 40, but a drill may have 8 questions. `band` is currently required on every event. Should drills scale their score up to 40, or send `null`?
 3. **Should mastery update per question or per session?** The current rule updates after every question, so the last few answers dominate. With 4 of 8 correct, starting at 0.5, mastery ends at 0.21 if the correct answers came first and 0.79 if they came last. Using the session's average gives 0.50 either way.
 4. **Does the planner need to know Writing Task 1 from Task 2?** Task 2 counts double, but the event does not say which task was done.
-5. **Are the Listening IDs right for Sections 1 and 4?** Syed to confirm.
+5. **Are the Listening IDs right for Sections 1 and 4?** Syed proposes keeping map and plan completion for Phase 2, since it belongs to Section 2. The list above already does this.
 6. **Speaking `module_type`:** the Speaking form accepts `"general"`, but events must say `"general_training"`. Bisma to update.
 
 ## Sign-off
