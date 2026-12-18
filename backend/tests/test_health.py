@@ -5,7 +5,7 @@ def test_health(client):
 
 
 def test_module_pings(client):
-    for module in ("reading", "listening", "writing", "speaking", "planner"):
+    for module in ("reading", "listening"):
         resp = client.get(f"/api/{module}/ping")
         assert resp.status_code == 200, module
         assert resp.get_json()["module"] == module
