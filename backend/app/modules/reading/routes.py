@@ -4,10 +4,18 @@ Sub-skills look like ``reading.tfng``, ``reading.matching_headings``.
 Attempts emit ``items[]`` events (criteria=null).
 """
 
-from flask import jsonify, request
-from flask_jwt_extended import jwt_required
+import click
+from flask import jsonify
 
+from ..reading_listening.http import (
+    api_errors,
+    content_response,
+    generate_response,
+    submit_response,
+)
+from ..reading_listening.sessions import send_pending
 from . import bp
+from .generator import generate as generate_reading
 
 
 @bp.get("/ping")
@@ -16,24 +24,29 @@ def ping():
 
 
 @bp.post("/generate")
-@jwt_required()
+@api_errors
 def generate():
-    """Generate a passage + question set from planner/student settings.
+    """Make a passage and questions. All settings are optional: sub_skill or
+    question_types, question_count, difficulty, topic, module_type, timed,
+    planned_task_id."""
+    return generate_response("reading", generate_reading)
 
-    TODO(M1): LLM passage chain -> question generator -> validator agent.
-    Settings example: {"question_types": ["tfng"], "count": 8,
-    "difficulty": 0.6, "topic": "science", "module_type": "academic"}
-    """
-    settings = request.get_json(silent=True) or {}
-    return jsonify({"error": "not implemented", "settings": settings}), 501
+
+@bp.get("/content/<content_id>")
+@api_errors
+def content(content_id: str):
+    """Open content that was generated earlier, e.g. overnight by the planner."""
+    return content_response("reading", content_id)
 
 
 @bp.post("/submit")
-@jwt_required()
+@api_errors
 def submit():
-    """Score an attempt against the answer key; emit one attempt event.
+    """Score the answers and send one attempt event."""
+    return submit_response("reading")
 
-    TODO(M1): variant/word-limit checking -> raw->band via config table
-    -> POST /api/planner/events.
-    """
-    return jsonify({"error": "not implemented"}), 501
+
+@bp.cli.command("resend-events")
+def resend_events() -> None:
+    """Send Reading and Listening events the planner has not accepted yet."""
+    click.echo(f"{send_pending()} event(s) still waiting")
