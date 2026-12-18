@@ -48,11 +48,37 @@ Every field must be present, and unknown fields are rejected. The checks are imp
 
 | Case | Status | Effect |
 |---|---|---|
-| Valid event | `202` | Saved; the agents run in the background |
-| `session_id` already received | `202` | Nothing changes, so retrying is safe |
-| Invalid event | `400` with the list of errors | Nothing is saved; the plan is unchanged |
+| Valid event | `202`, body `{"status": "accepted"}` | Saved, and the plan is updated before the reply |
+| `session_id` already received | `202`, body `{"status": "duplicate"}` | Nothing changes, so retrying is safe |
+| Invalid event, or unknown `user_id` | `400`, body `{"error": ..., "details": [...]}` | Nothing is saved; the plan is unchanged |
+
+An unknown `planned_task_id` is stored as `null` (self-started practice).
 
 If the planner cannot be reached, the module keeps the event and sends it again.
+
+## Generate request (planner → skill modules)
+
+Every night the planner's content agent calls `POST /api/{skill}/generate` once for each of the day's tasks:
+
+```json
+{
+    "user_id": "u_1042",
+    "planned_task_id": "t_552",
+    "task_type": "practice",
+    "sub_skill": "reading.tfng",
+    "topic": "science",
+    "minutes": 20,
+    "difficulty": 0.6,
+    "timed": false,
+    "question_count": 13
+}
+```
+
+- `task_type`: `diagnostic` (starting test, mixed question types, `sub_skill` is `null`), `practice`, `drill` or `review`
+- `question_count`: Reading and Listening only
+- Modules may ignore fields they do not use, and must accept requests from students without these fields.
+
+The reply must include `"content_id"`: the id the module needs to open this content when the student starts the task. Speaking currently replies with `session_id`, which the planner also accepts until the reply is updated. If a module fails 3 times, the task stays without content, and the module should generate content when the student starts it.
 
 ## Sub-skills
 
@@ -107,6 +133,7 @@ If a cross-module interface isn't implemented yet, build a stub — never sit bl
 3. **Should mastery update per question or per session?** The current rule updates after every question, so the last few answers dominate. With 4 of 8 correct, starting at 0.5, mastery ends at 0.21 if the correct answers came first and 0.79 if they came last. Using the session's average gives 0.50 either way.
 4. **Does the planner need to know Writing Task 1 from Task 2?** Task 2 counts double, but the event does not say which task was done.
 5. **Are the Listening IDs right for Sections 1 and 4?** Syed to confirm.
+6. **Speaking `module_type`:** the Speaking form accepts `"general"`, but events must say `"general_training"`. Bisma to update.
 
 ## Sign-off
 

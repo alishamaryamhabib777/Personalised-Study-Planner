@@ -143,7 +143,7 @@ def check_rules(scheduler: Scheduler, tasks: list[Task], first_day: date) -> Non
     for task in future:
         minutes[task.date] += task.minutes
         assert scheduler.is_study_day(task.date)
-        assert scheduler.is_allowed(task.sub_skill, task.date, tasks)
+        assert scheduler.task_allowed(task, task.date, tasks)
         assert task.reason
         if is_at_target(scheduler.model, scheduler.goal, task.skill):
             assert task.task_type is TaskType.REVIEW

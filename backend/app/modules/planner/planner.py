@@ -21,10 +21,16 @@ from app.modules.planner.learner_model import (
     round_band,
 )
 from app.modules.planner.params import PARAMS, PlannerParams
-from app.modules.planner.taxonomy import CRITERION_SKILLS, SUB_SKILLS, SubSkill
+from app.modules.planner.taxonomy import (
+    CRITERION_SKILLS,
+    SKILLS,
+    SUB_SKILLS,
+    SubSkill,
+)
 
 
 class TaskType(StrEnum):
+    DIAGNOSTIC = "diagnostic"
     PRACTICE = "practice"
     DRILL = "drill"
     REVIEW = "review"
@@ -54,6 +60,7 @@ class Task:
     settings: dict[str, Any] = field(default_factory=dict)
     status: Status = Status.PENDING
     moved_from: date | None = None
+    content_id: str | None = None  # set by the content agent
     id: str = field(default_factory=new_task_id)
 
     @property
@@ -142,6 +149,12 @@ class Scheduler:
             t.sub_skill.id == sub.id and t.is_active and t.date < day for t in tasks
         )
 
+    def task_allowed(self, task: Task, day: date, tasks: Sequence[Task]) -> bool:
+        """The starting test may cover any question type, even in the final days."""
+        return task.task_type is TaskType.DIAGNOSTIC or self.is_allowed(
+            task.sub_skill, day, tasks
+        )
+
     def is_light_review_spaced(
         self, skill: str, day: date, tasks: Sequence[Task]
     ) -> bool:
@@ -227,7 +240,9 @@ class Scheduler:
             own = [
                 t
                 for t in tasks
-                if t.sub_skill.id == weakness.sub_skill.id and t.is_active
+                if t.sub_skill.id == weakness.sub_skill.id
+                and t.is_active
+                and t.task_type is not TaskType.DIAGNOSTIC
             ]
             if not own:
                 continue
@@ -280,10 +295,7 @@ class Scheduler:
                 t
                 for t in later
                 if t.date == day
-                and (
-                    t.status is not Status.PENDING
-                    or self.is_allowed(t.sub_skill, day, tasks)
-                )
+                and (t.status is not Status.PENDING or self.task_allowed(t, day, tasks))
             ]
             free = self.free_minutes(day, tasks)
 
@@ -338,3 +350,46 @@ def build_plan(
 ) -> list[Task]:
     """Create a new plan from first_day until the day before the exam."""
     return Scheduler(goal, events, params).fill(first_day)
+
+
+def diagnostic_sub_skill(skill: str) -> SubSkill:
+    """Stands in for a skill's starting test, which mixes question types."""
+    return next(s for s in SUB_SKILLS.values() if s.skill == skill)
+
+
+def build_first_plan(
+    goal: Goal,
+    events: Sequence[AttemptEvent],
+    today: date,
+    params: PlannerParams = PARAMS,
+) -> list[Task]:
+    """A new student's plan: the starting test first, then practice.
+
+    The test is split across days when the daily limit is short.
+    """
+    scheduler = Scheduler(goal, events, params)
+    tested = {e.skill for e in events}
+    tasks: list[Task] = []
+    for skill in SKILLS:
+        if skill in tested:
+            continue
+        wanted = params.planning.diagnostic_minutes[skill]
+        for day in scheduler.study_days(today):
+            minutes = min(wanted, scheduler.capacity(day))
+            if scheduler.free_minutes(day, tasks) >= minutes:
+                break
+        else:
+            continue
+        tasks.append(
+            Task(
+                date=day,
+                task_type=TaskType.DIAGNOSTIC,
+                sub_skill=diagnostic_sub_skill(skill),
+                minutes=minutes,
+                priority=1.0,
+                reason=f"Part of your starting test: a short {skill.capitalize()} "
+                "section, so your plan can be built around your real level.",
+                settings={"diagnostic": True},
+            )
+        )
+    return scheduler.fill(today, tasks)

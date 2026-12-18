@@ -14,7 +14,7 @@ The tables are defined in `backend/app/models/core.py`. That file is the exact s
 | `attempts` | one finished session | `session_id` is the primary key, so a session cannot be counted twice. |
 | `attempt_items` | one Reading or Listening question | Key is `session_id` + `position` (order in the event). |
 | `mastery` | one student's level in one sub-skill | `mastery` is 0–1. `band_estimate` is filled only for Writing and Speaking criteria. |
-| `study_plan` | one student's plan | One plan per student. Re-planning edits its tasks; it never creates a second plan. |
+| `study_plan` | one student's plan | One plan per student. Re-planning edits its tasks; it never creates a second plan. `last_nightly_on` makes sure the overnight run happens once a day. |
 | `plan_tasks` | one task on one day | See below. |
 
 `content_items` belongs to M1, M2 and M3 and is not defined here. `plan_tasks.content_item_id` holds its id, without a foreign key until that table exists.
@@ -37,7 +37,7 @@ users ─┬─ learner_goals
 - `skill` is empty only for a full mock
 - `moved_from`: the original date, if the task was missed and moved to a later day
 
-The diagnostic is stored as four tasks, one per skill, so a student can stop and continue later.
+The starting test is stored as four `diagnostic` tasks, one per skill, with no `sub_skill_id` because each one mixes question types. They take about 40 minutes and are spread over several days if the daily limit is short. A student can stop and continue later: unfinished parts move to the next day like any missed task.
 
 ## Learner model rules
 
@@ -76,13 +76,44 @@ Implemented in `diagnosis.py`, `planner.py` and `replanner.py` in `backend/app/m
 | Cause is time pressure | The next practice in that skill is timed |
 | Goal changed | Every day from tomorrow is planned again |
 
+## Agent workflow
+
+`backend/app/modules/planner/graph.py` (LangGraph):
+
+```
+supervisor ─ repeated attempt ──────────────────────────────► end
+     │
+diagnostic agent ─┬─ new student ─► planner ──────┐
+                  ├─ goal changed ─► re-planner ──┼───────────► end
+                  └─ attempt or overnight run ─► move missed tasks
+                                    │                │
+                      attempt ─► re-planner ─► end   │ overnight
+                                                     ▼
+                         note writer (LLM) ─► content agent ─► end
+```
+
+- An attempt only re-plans, so the student's next plan is ready within seconds. Content is generated overnight.
+- `flask planner nightly` runs the overnight step. Run it every hour: each student is handled once, between 02:00 and 06:00 in their own time zone. `--user u_1042` runs one student at once.
+- The LLM only rewords the "why this task" notes for today's tasks. With no LLM configured, or if it fails, the planner's own notes are kept. The prompt is `config/prompts/why_this_task.md`.
+
 ## For Syed: connecting this to Flask
 
 ```python
 from flask_sqlalchemy import SQLAlchemy
 from app.models import Base
+from app.modules.planner.routes import init_planner, planner_bp
 
 db = SQLAlchemy(metadata=Base.metadata)
+
+def create_app():
+    ...
+    db.init_app(app)
+    app.register_blueprint(planner_bp)  # adds /api itself; no url_prefix needed
+    init_planner(app)  # optional: init_planner(app, llm=<LangChain chat model>)
 ```
+
+Packages the planner needs in `requirements.txt`: `flask`, `flask-sqlalchemy`, `sqlalchemy`, `pydantic`, `langgraph`, `langchain-core`, `tzdata` (time zones on Windows), and `pytest`, `ruff` for development.
+
+Until login exists, `GET /api/planner/today` and `GET /api/progress` take `?user_id=`. Once Syed's login is ready they should use the logged-in user instead, so students can see only their own data.
 
 Limits the database does not check, so the onboarding endpoint must: the exam is at least 7 days ahead, and target bands are in 0.5 steps.

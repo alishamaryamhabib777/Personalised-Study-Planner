@@ -34,6 +34,18 @@ class PlanningParams:
     balance_window_days: int  # recent practice counted when choosing what is next
     final_days: int
     final_load: float  # share of the daily limit used in the final days
+    diagnostic_minutes: dict[str, int]  # starting test, about 40 minutes in all
+
+
+@dataclass(frozen=True)
+class ContentParams:
+    retries: int  # extra tries when a skill module fails
+    topics: list[str]
+
+
+@dataclass(frozen=True)
+class ExplainParams:
+    max_length: int  # longest "why this task" note the LLM may write
 
 
 @dataclass(frozen=True)
@@ -41,6 +53,8 @@ class PlannerParams:
     mastery: MasteryParams
     diagnosis: DiagnosisParams
     planning: PlanningParams
+    content: ContentParams
+    explain: ExplainParams
 
 
 def load_params(path: Path = CONFIG_DIR / "planner.json") -> PlannerParams:
@@ -49,6 +63,8 @@ def load_params(path: Path = CONFIG_DIR / "planner.json") -> PlannerParams:
         mastery=MasteryParams(**data["mastery"]),
         diagnosis=DiagnosisParams(**data["diagnosis"]),
         planning=PlanningParams(**data["planning"]),
+        content=ContentParams(**data["content"]),
+        explain=ExplainParams(**data["explain"]),
     )
 
 

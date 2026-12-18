@@ -105,7 +105,7 @@ def _rebalance(
         for t in tasks
         if not _is_open(t, first_day)
         or (
-            (t.task_type is TaskType.DRILL or t.moved_from)
+            (t.task_type in (TaskType.DRILL, TaskType.DIAGNOSTIC) or t.moved_from)
             and not is_at_target(scheduler.model, scheduler.goal, t.skill)
         )
     ]
@@ -183,9 +183,7 @@ def _drop_new_types(scheduler: Scheduler, plan: list[Task], today: date) -> list
     """Drop final-week tasks whose question type was due earlier but missed."""
     plan = sorted(plan, key=lambda t: t.date)
     for index, task in enumerate(plan):
-        if _is_open(task, today) and not scheduler.is_allowed(
-            task.sub_skill, task.date, plan
-        ):
+        if _is_open(task, today) and not scheduler.task_allowed(task, task.date, plan):
             plan[index] = replace(task, status=Status.DROPPED)
     return plan
 
@@ -201,7 +199,7 @@ def _can_hold(
         t.date == day and t.is_active and t.sub_skill.id == task.sub_skill.id
         for t in plan
     )
-    return not already_there and scheduler.is_allowed(task.sub_skill, day, plan)
+    return not already_there and scheduler.task_allowed(task, day, plan)
 
 
 def _moved(task: Task, day: date, minutes: int) -> Task:

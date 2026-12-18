@@ -5,21 +5,57 @@
   },
   "diagnosis": {
     "recent_sessions": 3,
-    "seconds_per_question": {"reading": 90, "listening": 45},
+    "seconds_per_question": {
+      "reading": 90,
+      "listening": 45
+    },
     "slow_factor": 1.2,
     "low_accuracy": 0.5,
     "good_accuracy": 0.6,
     "easy_difficulty": 0.5
   },
   "planning": {
-    "session_minutes": {"reading": 20, "listening": 15, "writing": 40, "speaking": 15},
+    "session_minutes": {
+      "reading": 20,
+      "listening": 15,
+      "writing": 40,
+      "speaking": 15
+    },
     "min_task_minutes": 10,
     "review_minutes": 10,
     "drill_minutes": 15,
-    "review_gaps_days": [3, 7, 14],
+    "review_gaps_days": [
+      3,
+      7,
+      14
+    ],
     "light_review_every_study_days": 3,
     "balance_window_days": 7,
     "final_days": 7,
-    "final_load": 0.7
+    "final_load": 0.7,
+    "diagnostic_minutes": {
+      "reading": 12,
+      "listening": 10,
+      "writing": 10,
+      "speaking": 8
+    }
+  },
+  "content": {
+    "retries": 2,
+    "topics": [
+      "science",
+      "history",
+      "environment",
+      "technology",
+      "health",
+      "education",
+      "work",
+      "travel",
+      "culture",
+      "cities"
+    ]
+  },
+  "explain": {
+    "max_length": 240
   }
 }
