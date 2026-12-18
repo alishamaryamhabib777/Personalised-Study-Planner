@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from flask import Blueprint, jsonify, request
 from pydantic import ValidationError
 
+from ...identity import current_user_id
 from ...schemas import AttemptEvent
 from .analysis import Token, analyze, tokens_from_transcript
 from .band import predict
@@ -19,12 +20,14 @@ bp = Blueprint("speaking", __name__)
 
 @bp.post("/generate")
 def generate():
+    current_user_id()  # 401 without a login
     settings = request.get_json(silent=True) or {}
     return jsonify(build_session(settings))
 
 
 @bp.post("/submit")
 def submit():
+    user_id = current_user_id()
     try:
         body = SubmitRequest.model_validate(request.get_json(force=True))
     except ValidationError as e:
@@ -42,7 +45,7 @@ def submit():
     result = predict(features, transcript)
 
     event = AttemptEvent(
-        user_id=body.user_id,
+        user_id=user_id,
         session_id=body.session_id,
         skill="speaking",
         module_type=body.module_type,
@@ -73,6 +76,7 @@ def submit():
 @bp.post("/transcribe")
 def transcribe_audio():
     """multipart/form-data with an `audio` file -> word timestamps for /submit."""
+    current_user_id()
     file = request.files.get("audio")
     if file is None:
         return jsonify(error="send the recording as form field 'audio'"), 400

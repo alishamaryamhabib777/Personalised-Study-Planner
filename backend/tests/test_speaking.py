@@ -103,7 +103,7 @@ def test_session_has_three_parts():
 
 
 def test_generate_endpoint(client):
-    r = client.post("/api/speaking/generate", json={"topic": "food", "seed": 3})
+    r = client.post("/api/speaking/generate", json={"user_id": "u_1", "topic": "food", "seed": 3})
     assert r.status_code == 200
     assert r.json["part1"]["topic"] == "food"
 
@@ -157,3 +157,14 @@ def test_module_type_follows_the_contract(client):
     assert good.status_code == 200
     bad = client.post("/api/speaking/submit", json=body | {"module_type": "general"})
     assert bad.status_code == 422
+
+
+def test_browser_needs_a_login(browser):
+    for path in ("generate", "submit", "transcribe"):
+        assert browser.post(f"/api/speaking/{path}", json={"user_id": "u_1"}).status_code == 401
+
+
+def test_student_cannot_submit_for_another(browser, auth_headers):
+    body = {"user_id": "u_1", "session_id": "s_x", "transcript": "I like my town"}
+    resp = browser.post("/api/speaking/submit", json=body, headers=auth_headers)
+    assert resp.status_code == 403

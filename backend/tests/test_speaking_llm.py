@@ -20,13 +20,13 @@ def test_no_llm_without_env(monkeypatch):
 
 
 def test_transcribe_requires_file(client):
-    assert client.post("/api/speaking/transcribe").status_code == 400
+    assert client.post("/api/speaking/transcribe?user_id=u_1").status_code == 400
 
 
 def test_transcribe_501_when_not_configured(client, monkeypatch):
     monkeypatch.delenv("SPEAKING_STT_PROVIDER", raising=False)
     r = client.post(
-        "/api/speaking/transcribe",
+        "/api/speaking/transcribe?user_id=u_1",
         data={"audio": (io.BytesIO(b"x"), "a.webm")},
         content_type="multipart/form-data",
     )
