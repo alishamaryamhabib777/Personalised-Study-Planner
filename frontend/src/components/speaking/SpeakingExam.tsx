@@ -1,10 +1,12 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AudioRecorder, BandScore, Button, Card, CriteriaBreakdown, TextArea, Timer } from "@/components/ui";
 import {
   SttUnavailableError,
   generateSession,
+  openSession,
   submitSpeaking,
   transcribeAudio,
   type GeneratedSession,
@@ -42,9 +44,15 @@ function buildSteps(s: GeneratedSession): Step[] {
 }
 
 /** Join answers into one timeline so gaps BETWEEN answers are not counted as long pauses. */
-function buildPayload(userId: string, sessionId: string, cueTopic: string, answers: Answer[]): SubmitPayload {
+function buildPayload(session: GeneratedSession, taskId: string | null, answers: Answer[]): SubmitPayload {
   const durationSec = answers.reduce((sum, a) => sum + a.durationSec, 0);
-  const base = { user_id: userId, session_id: sessionId, duration_sec: durationSec, question: cueTopic };
+  const base = {
+    session_id: session.session_id,
+    module_type: session.module_type,
+    planned_task_id: taskId ?? session.planned_task_id,
+    duration_sec: durationSec,
+    question: session.part2.cue_card.topic,
+  };
   if (!answers.every((a) => a.words && a.words.length > 0)) {
     return { ...base, transcript: answers.map((a) => a.text).join(" ") };
   }
@@ -165,7 +173,11 @@ function Results({ result }: { result: SubmitResult }) {
   );
 }
 
-export function SpeakingExam({ userId }: { userId: string }) {
+/** Open a planned task with /speaking?content=<content_id>&task=<plan task id> */
+export function SpeakingExam() {
+  const params = useSearchParams();
+  const contentId = params.get("content");
+  const taskId = params.get("task");
   const [session, setSession] = useState<GeneratedSession | null>(null);
   const [idx, setIdx] = useState(0);
   const [prepDone, setPrepDone] = useState(false);
@@ -180,7 +192,7 @@ export function SpeakingExam({ userId }: { userId: string }) {
     setBusy(true);
     setError("");
     try {
-      setSession(await generateSession({}));
+      setSession(await (contentId ? openSession(contentId) : generateSession({})));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start the exam");
     } finally {
@@ -193,7 +205,7 @@ export function SpeakingExam({ userId }: { userId: string }) {
     setBusy(true);
     setError("");
     try {
-      setResult(await submitSpeaking(buildPayload(userId, session.session_id, session.part2.cue_card.topic, all)));
+      setResult(await submitSpeaking(buildPayload(session, taskId, all)));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not score your answers");
     } finally {

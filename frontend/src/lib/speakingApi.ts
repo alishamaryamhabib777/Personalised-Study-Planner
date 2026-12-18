@@ -1,6 +1,5 @@
 // API client for the Speaking module. Owner: Bisma Adil.
-// Base URL: set NEXT_PUBLIC_API_URL, or leave empty and proxy /api to Flask via next.config rewrites.
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
+import { apiFetch, readJson } from "./auth";
 
 export interface Word {
   word: string;
@@ -10,6 +9,9 @@ export interface Word {
 }
 
 export interface GeneratedSession {
+  content_id: string;
+  module_type: string;
+  planned_task_id: string | null;
   session_id: string;
   part1: { topic: string; questions: string[] };
   part2: {
@@ -29,13 +31,13 @@ export interface Mark {
 }
 
 export interface SubmitPayload {
-  user_id: string;
+  module_type: string;
   session_id: string;
   duration_sec: number;
   words?: Word[];
   transcript?: string;
   question?: string;
-  planned_task_id?: string;
+  planned_task_id?: string | null;
 }
 
 export interface SubmitResult {
@@ -51,40 +53,23 @@ export interface SubmitResult {
 /** Thrown when the server has no speech-to-text provider configured (HTTP 501). */
 export class SttUnavailableError extends Error {}
 
-async function readError(res: Response): Promise<string> {
-  try {
-    const body = (await res.json()) as { error?: string };
-    return body.error ?? `Request failed (${res.status})`;
-  } catch {
-    return `Request failed (${res.status})`;
-  }
+export async function generateSession(settings: Record<string, unknown> = {}): Promise<GeneratedSession> {
+  return readJson(await apiFetch("/api/speaking/generate", { method: "POST", body: JSON.stringify(settings) }));
 }
 
-export async function generateSession(settings: Record<string, unknown> = {}): Promise<GeneratedSession> {
-  const res = await fetch(`${BASE}/api/speaking/generate`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(settings),
-  });
-  if (!res.ok) throw new Error(await readError(res));
-  return (await res.json()) as GeneratedSession;
+/** Open a session made earlier, e.g. overnight for a planned task. */
+export async function openSession(contentId: string): Promise<GeneratedSession> {
+  return readJson(await apiFetch(`/api/speaking/content/${encodeURIComponent(contentId)}`));
 }
 
 export async function transcribeAudio(blob: Blob): Promise<Word[]> {
   const form = new FormData();
   form.append("audio", blob, "answer.webm");
-  const res = await fetch(`${BASE}/api/speaking/transcribe`, { method: "POST", body: form });
-  if (res.status === 501) throw new SttUnavailableError(await readError(res));
-  if (!res.ok) throw new Error(await readError(res));
-  return ((await res.json()) as { words: Word[] }).words;
+  const res = await apiFetch("/api/speaking/transcribe", { method: "POST", body: form });
+  if (res.status === 501) throw new SttUnavailableError("Speech-to-text is not available");
+  return (await readJson<{ words: Word[] }>(res)).words;
 }
 
 export async function submitSpeaking(payload: SubmitPayload): Promise<SubmitResult> {
-  const res = await fetch(`${BASE}/api/speaking/submit`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(await readError(res));
-  return (await res.json()) as SubmitResult;
+  return readJson(await apiFetch("/api/speaking/submit", { method: "POST", body: JSON.stringify(payload) }));
 }
