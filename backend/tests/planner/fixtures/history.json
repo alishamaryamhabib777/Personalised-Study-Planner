@@ -1,0 +1,215 @@
+[
+  {
+    "user_id": "u_1042",
+    "session_id": "h_01",
+    "skill": "reading",
+    "module_type": "academic",
+    "completed_at": "2027-02-01T18:00:00+05:00",
+    "duration_sec": 1500,
+    "band": 6.0,
+    "criteria": null,
+    "items": [
+      {
+        "sub_skill": "reading.tfng",
+        "correct": false,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.tfng",
+        "correct": true,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.tfng",
+        "correct": false,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.tfng",
+        "correct": false,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.matching_headings",
+        "correct": true,
+        "time_sec": 50,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.matching_headings",
+        "correct": true,
+        "time_sec": 50,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.matching_headings",
+        "correct": false,
+        "time_sec": 50,
+        "difficulty": 0.5
+      }
+    ],
+    "error_tags": [],
+    "planned_task_id": null
+  },
+  {
+    "user_id": "u_1042",
+    "session_id": "h_02",
+    "skill": "listening",
+    "module_type": "academic",
+    "completed_at": "2027-02-02T18:00:00+05:00",
+    "duration_sec": 900,
+    "band": 7.5,
+    "criteria": null,
+    "items": [
+      {
+        "sub_skill": "listening.note_completion",
+        "correct": true,
+        "time_sec": 15,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "listening.note_completion",
+        "correct": true,
+        "time_sec": 15,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "listening.note_completion",
+        "correct": true,
+        "time_sec": 15,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "listening.note_completion",
+        "correct": false,
+        "time_sec": 15,
+        "difficulty": 0.5
+      }
+    ],
+    "error_tags": [],
+    "planned_task_id": null
+  },
+  {
+    "user_id": "u_1042",
+    "session_id": "h_03",
+    "skill": "writing",
+    "module_type": "academic",
+    "completed_at": "2027-02-03T18:00:00+05:00",
+    "duration_sec": 2400,
+    "band": 5.5,
+    "criteria": {
+      "tr": 6.0,
+      "cc": 5.0,
+      "lr": 6.0,
+      "gra": 5.5
+    },
+    "items": [],
+    "error_tags": [
+      "articles",
+      "weak_topic_sentence"
+    ],
+    "planned_task_id": null
+  },
+  {
+    "user_id": "u_1042",
+    "session_id": "h_04",
+    "skill": "speaking",
+    "module_type": "academic",
+    "completed_at": "2027-02-04T18:00:00+05:00",
+    "duration_sec": 800,
+    "band": 6.5,
+    "criteria": {
+      "fc": 6.0,
+      "lr": 7.0,
+      "gra": 6.5,
+      "pr": 6.5
+    },
+    "items": [],
+    "error_tags": [
+      "filler_words"
+    ],
+    "planned_task_id": null
+  },
+  {
+    "user_id": "u_1042",
+    "session_id": "h_05",
+    "skill": "reading",
+    "module_type": "academic",
+    "completed_at": "2027-02-05T18:00:00+05:00",
+    "duration_sec": 1400,
+    "band": 6.5,
+    "criteria": null,
+    "items": [
+      {
+        "sub_skill": "reading.tfng",
+        "correct": false,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.tfng",
+        "correct": true,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.tfng",
+        "correct": false,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.tfng",
+        "correct": true,
+        "time_sec": 90,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.matching_headings",
+        "correct": true,
+        "time_sec": 50,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.matching_headings",
+        "correct": true,
+        "time_sec": 50,
+        "difficulty": 0.5
+      },
+      {
+        "sub_skill": "reading.matching_headings",
+        "correct": true,
+        "time_sec": 50,
+        "difficulty": 0.5
+      }
+    ],
+    "error_tags": [
+      "misread_not_given"
+    ],
+    "planned_task_id": null
+  },
+  {
+    "user_id": "u_1042",
+    "session_id": "h_06",
+    "skill": "writing",
+    "module_type": "academic",
+    "completed_at": "2027-02-07T18:00:00+05:00",
+    "duration_sec": 2400,
+    "band": 6.0,
+    "criteria": {
+      "tr": 6.0,
+      "cc": 5.5,
+      "lr": 6.5,
+      "gra": 6.0
+    },
+    "items": [],
+    "error_tags": [
+      "articles"
+    ],
+    "planned_task_id": null
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "user_id": "u_1042",
+  "session_id": "s_88310",
+  "skill": "reading",
+  "module_type": "academic",
+  "completed_at": "2027-02-10T18:42:00+05:00",
+  "duration_sec": 1260,
+  "band": 6.5,
+  "criteria": null,
+  "items": [
+    {
+      "sub_skill": "reading.unknown",
+      "correct": false,
+      "time_sec": 95,
+      "difficulty": 0.6
+    },
+    {
+      "sub_skill": "reading.matching_headings",
+      "correct": true,
+      "time_sec": 48,
+      "difficulty": 0.5
+    }
+  ],
+  "error_tags": [
+    "misread_not_given"
+  ],
+  "planned_task_id": "t_552"
+}

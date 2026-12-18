@@ -1,0 +1,33 @@
+{
+  "user_id": "u_1042",
+  "session_id": "s_88312",
+  "skill": "writing",
+  "module_type": "academic",
+  "completed_at": "2027-02-11T18:10:00+05:00",
+  "duration_sec": 2400,
+  "band": 6.0,
+  "criteria": {
+    "tr": 6.0,
+    "cc": 5.5,
+    "lr": 6.5,
+    "gra": 6.0
+  },
+  "items": [
+    {
+      "sub_skill": "reading.tfng",
+      "correct": false,
+      "time_sec": 95,
+      "difficulty": 0.6
+    },
+    {
+      "sub_skill": "reading.matching_headings",
+      "correct": true,
+      "time_sec": 48,
+      "difficulty": 0.5
+    }
+  ],
+  "error_tags": [
+    "articles"
+  ],
+  "planned_task_id": "t_553"
+}

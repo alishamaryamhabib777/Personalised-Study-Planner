@@ -1,9 +1,25 @@
-"""Core tables.
+"""Core tables. The design is explained in docs/data-model.md."""
 
-PROVISIONAL: when Tahreem's branch lands, take their version of this file and
-delete user.py. It exports the same names (Base, User) with the same columns.
-"""
+from app.models.core import (
+    Attempt,
+    AttemptItem,
+    Base,
+    LearnerGoal,
+    Mastery,
+    PlanTask,
+    StudyPlan,
+    SubSkill,
+    User,
+)
 
-from .user import Base, User
-
-__all__ = ["Base", "User"]
+__all__ = [
+    "Attempt",
+    "AttemptItem",
+    "Base",
+    "LearnerGoal",
+    "Mastery",
+    "PlanTask",
+    "StudyPlan",
+    "SubSkill",
+    "User",
+]
