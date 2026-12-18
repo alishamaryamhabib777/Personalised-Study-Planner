@@ -25,4 +25,4 @@ Software Engineering course project (team of four): a complete AI IELTS preparat
 
 ## Status
 
-M1 (Reading & Listening), login and the Flask skeleton are in place; see `backend/README.md`. Latest changes for every member: [docs/updates/](./docs/updates/).
+Login, Reading, Listening, Speaking and the planner backend work together; Writing and the planner dashboard are not built yet. Setup: `backend/README.md` and `frontend/README.md`. Latest changes for every member: [docs/updates/](./docs/updates/).

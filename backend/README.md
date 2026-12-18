@@ -1,6 +1,6 @@
 # backend/ — Flask API
 
-The skeleton and M1 (Reading & Listening) are up. Module ownership is in `../agents/README.md`.
+The skeleton, Reading, Listening, Speaking and the planner are up; Writing is still a stub. Module ownership is in `../agents/README.md`.
 
 ## Structure
 
@@ -14,8 +14,8 @@ backend/
     schemas.py            # AttemptEvent, shared by M1-M3
     llm.py                # get_chat_model(), the shared LangChain model
     models/
+      core.py             # Tahreem: users, plans, attempts, mastery
       content.py          # content_items, shared by M1-M3
-      user.py             # provisional users table until Tahreem's core.py lands
     modules/
       __init__.py         # registers every module that has a routes.py
       auth/               # Syed: register / login / refresh / me
@@ -23,8 +23,8 @@ backend/
       listening/          # Syed: script generator, text-to-speech, sample sets
       reading_listening/  # Syed: scoring, bands, validator agent, sessions, events
       writing/            # Alisha: generate + submit stubs (501)
-      speaking/           # Bisma: on feature/m3-speaking
-      planner/            # Tahreem: on TahreemZafar
+      speaking/           # Bisma: exam simulator, speech analysis, band predictor
+      planner/            # Tahreem: onboarding, learner model, planner agents
   migrations/             # Flask-Migrate (excluded from ruff)
   tests/                  # pytest; fixtures are described below
 ```
