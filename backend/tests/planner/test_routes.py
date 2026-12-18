@@ -7,10 +7,12 @@ from typing import Any
 import pytest
 from flask import Flask
 from flask.testing import FlaskClient
+from flask_jwt_extended import JWTManager, create_access_token
 from flask_sqlalchemy import SQLAlchemy
 from helpers import MONDAY
 from sqlalchemy import event, select
 
+from app.identity import InternalClient
 from app.models import Base, PlanTask, StudyPlan, SubSkill, User
 from app.modules.planner.routes import init_planner, planner_bp, run_nightly
 from app.modules.planner.taxonomy import SUB_SKILLS
@@ -36,6 +38,9 @@ def clock() -> Clock:
 @pytest.fixture
 def app(clock: Clock) -> Iterator[Flask]:
     app = Flask(__name__)
+    app.test_client_class = InternalClient
+    app.config["JWT_SECRET_KEY"] = "test-secret-key-that-is-long-enough"
+    JWTManager(app)
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
     db = SQLAlchemy(metadata=Base.metadata)
     db.init_app(app)
@@ -250,3 +255,21 @@ def test_nightly_command_runs_only_at_night(app: Flask, client: FlaskClient, clo
     result = runner.invoke(args=["planner", "nightly"])
     assert result.output == "u_1042: ready, 0 without content\n"
     assert runner.invoke(args=["planner", "nightly"]).output == ""  # once a night
+
+
+# --- login ---
+
+
+def test_a_browser_only_reaches_its_own_data(client: FlaskClient, app: Flask) -> None:
+    onboard(client)
+    browser = FlaskClient(app, app.response_class)
+    own = {"Authorization": f"Bearer {create_access_token('u_1042')}"}
+    other = {"Authorization": f"Bearer {create_access_token('u_other')}"}
+    for path in ("/api/planner/today", "/api/progress"):
+        assert browser.get(f"{path}?user_id=u_1042").status_code == 401
+        assert browser.get(f"{path}?user_id=u_1042", headers=other).status_code == 403
+        assert browser.get(path, headers=own).status_code == 200
+    event = fixture_event("reading", planned_task_id=None)
+    assert browser.post("/api/planner/events", json=event).status_code == 401
+    assert browser.post("/api/planner/events", json=event, headers=other).status_code == 403
+    assert browser.post("/api/onboarding", json={"user_id": "u_1042"}).status_code in (400, 401)

@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.identity import current_user_id
 from app.models import StudyPlan, User
 from app.modules.planner import store
 from app.modules.planner.content import FlaskGenerator, Generator
@@ -136,6 +137,10 @@ class OnboardingRequest(BaseModel):
         return self
 
 
+# current_user_id() answers 401 without a login and 403 for another student's id.
+# Calls from other modules in the app name the student in user_id.
+
+
 @planner_bp.post("/onboarding")
 def onboarding() -> tuple[Response, int]:
     """Save the student's goal. A new student gets a plan that starts with the
@@ -145,7 +150,7 @@ def onboarding() -> tuple[Response, int]:
     except ValidationError as error:
         return _error("invalid onboarding", 400, _validation_details(error))
     db = _db()
-    user = store.get_user(db, body.user_id)
+    user = store.get_user(db, current_user_id())
     if user is None:
         return _error("unknown user", 404)
     today = _local_now(user).date()
@@ -188,7 +193,7 @@ def receive_event() -> tuple[Response, int]:
     except ValidationError as error:
         return _error("invalid attempt event", 400, _validation_details(error))
     db = _db()
-    user = store.get_user(db, event.user_id)
+    user = store.get_user(db, current_user_id())
     if user is None:
         return _error("unknown user", 400)
     if store.attempt_exists(db, event.session_id):
@@ -222,9 +227,9 @@ def receive_event() -> tuple[Response, int]:
 
 @planner_bp.get("/planner/today")
 def today_tasks() -> tuple[Response, int]:
-    """Today's tasks with their "why this task" notes. ?user_id=..."""
+    """Today's tasks with their "why this task" notes."""
     db = _db()
-    user = store.get_user(db, request.args.get("user_id", ""))
+    user = store.get_user(db, current_user_id())
     if user is None:
         return _error("unknown user", 404)
     today = _local_now(user).date()
@@ -239,9 +244,9 @@ def today_tasks() -> tuple[Response, int]:
 
 @planner_bp.get("/progress")
 def progress() -> tuple[Response, int]:
-    """Band trajectory per skill, criterion breakdown and targets. ?user_id=..."""
+    """Band trajectory per skill, criterion breakdown and targets."""
     db = _db()
-    user = store.get_user(db, request.args.get("user_id", ""))
+    user = store.get_user(db, current_user_id())
     if user is None:
         return _error("unknown user", 404)
     goal = store.load_goal(db, user.id)

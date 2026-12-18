@@ -114,6 +114,6 @@ def create_app():
 
 Packages the planner needs in `requirements.txt`: `flask`, `flask-sqlalchemy`, `sqlalchemy`, `pydantic`, `langgraph`, `langchain-core`, `tzdata` (time zones on Windows), and `pytest`, `ruff` for development.
 
-Until login exists, `GET /api/planner/today` and `GET /api/progress` take `?user_id=`. Once Syed's login is ready they should use the logged-in user instead, so students can see only their own data.
+The endpoints use the logged-in student (`current_user_id()` in `app/identity.py`), so students can see only their own data. Other modules in the app name the student with `user_id`.
 
 Limits the database does not check, so the onboarding endpoint must: the exam is at least 7 days ahead, and target bands are in 0.5 steps.
