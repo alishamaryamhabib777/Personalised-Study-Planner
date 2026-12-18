@@ -36,12 +36,13 @@ def goal_from_row(row: LearnerGoal) -> Goal:
         minutes_per_day=row.minutes_per_day,
         days_off=frozenset(row.days_off),
         skill_targets=targets or None,
+        module_type=row.module_type,
     )
 
 
-def save_goal(db: Session, user_id: str, module_type: str, goal: Goal) -> None:
+def save_goal(db: Session, user_id: str, goal: Goal) -> None:
     row = db.get(LearnerGoal, user_id) or LearnerGoal(user_id=user_id)
-    row.module_type = module_type
+    row.module_type = goal.module_type
     row.target_overall = goal.target_overall
     for skill, column in TARGET_COLUMNS.items():
         setattr(row, column, (goal.skill_targets or {}).get(skill))

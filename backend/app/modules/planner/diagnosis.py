@@ -29,6 +29,7 @@ class Goal:
     minutes_per_day: int
     days_off: frozenset[int] = frozenset()  # 0 = Monday ... 6 = Sunday
     skill_targets: dict[str, float] | None = None
+    module_type: str = "academic"
 
     def target(self, skill: str) -> float:
         """The skill's own target, or the overall target if none was set."""

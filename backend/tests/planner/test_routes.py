@@ -97,6 +97,19 @@ def todays(client: FlaskClient) -> list[dict[str, Any]]:
 # --- onboarding ---
 
 
+def test_general_training_is_passed_to_the_generators(client: FlaskClient, app: Flask) -> None:
+    sent = []
+
+    class Recorder:
+        def generate(self, skill: str, request: dict[str, Any]) -> str:
+            sent.append(request)
+            return "c_1"
+
+    app.extensions["planner"]["generator"] = Recorder()
+    onboard(client, module_type="general_training")
+    assert sent and {r["module_type"] for r in sent} == {"general_training"}
+
+
 def test_onboarding_creates_plan_starting_with_the_test(client: FlaskClient) -> None:
     response = onboard(client)
     assert response.status_code == 201

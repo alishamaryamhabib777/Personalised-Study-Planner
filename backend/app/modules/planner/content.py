@@ -23,13 +23,16 @@ class Generator(Protocol):
         ...
 
 
-def generate_request(task: Task, user_id: str, params: PlannerParams = PARAMS) -> dict[str, Any]:
+def generate_request(
+    task: Task, user_id: str, params: PlannerParams = PARAMS, module_type: str = "academic"
+) -> dict[str, Any]:
     """The body sent to /generate. See docs/integration-contract.md."""
     topics = params.content.topics
     # The same task always gets the same topic, and topics rotate between tasks.
     topic = topics[zlib.crc32(task.id.encode()) % len(topics)]
     request: dict[str, Any] = {
         "user_id": user_id,
+        "module_type": module_type,
         "planned_task_id": task.id,
         "task_type": task.task_type.value,
         "sub_skill": None if task.task_type is TaskType.DIAGNOSTIC else task.sub_skill.id,
@@ -46,6 +49,7 @@ def request_content(
     user_id: str,
     generator: Generator,
     params: PlannerParams = PARAMS,
+    module_type: str = "academic",
 ) -> tuple[list[Task], list[str]]:
     """Generate content for the pending tasks on `day` that have none yet.
 
@@ -57,7 +61,7 @@ def request_content(
     def with_content(task: Task) -> Task:
         if task.date != day or task.status is not Status.PENDING or task.content_id:
             return task
-        request = generate_request(task, user_id, params)
+        request = generate_request(task, user_id, params, module_type)
         for _ in range(params.content.retries + 1):
             try:
                 return replace(task, content_id=generator.generate(task.skill, request))

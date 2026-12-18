@@ -158,9 +158,10 @@ def onboarding() -> tuple[Response, int]:
         minutes_per_day=body.minutes_per_day,
         days_off=frozenset(body.days_off),
         skill_targets=dict(body.skill_targets) or None,
+        module_type=body.module_type,
     )
     plan, tasks = store.load_plan(db, user.id)
-    store.save_goal(db, user.id, body.module_type, goal)
+    store.save_goal(db, user.id, goal)
     state: PlannerState = {
         "trigger": "goal_change" if plan else "new_plan",
         "user_id": user.id,

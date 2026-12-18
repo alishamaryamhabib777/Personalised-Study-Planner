@@ -64,6 +64,7 @@ Every night the planner's content agent calls `POST /api/{skill}/generate` once 
 {
     "user_id": "u_1042",
     "planned_task_id": "t_552",
+    "module_type": "academic",
     "task_type": "practice",
     "sub_skill": "reading.tfng",
     "topic": "science",

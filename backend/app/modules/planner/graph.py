@@ -109,7 +109,12 @@ def build_graph(
         if generator is None:
             return {"content_failed": []}
         tasks, failed = request_content(
-            state["tasks"], state["today"], state["user_id"], generator, params
+            state["tasks"],
+            state["today"],
+            state["user_id"],
+            generator,
+            params,
+            state["goal"].module_type,
         )
         return {"tasks": tasks, "content_failed": failed}
 
