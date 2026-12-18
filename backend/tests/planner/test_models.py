@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -82,8 +82,9 @@ def test_one_row_in_every_table(session: Session) -> None:
     )
     session.add(models.Mastery(user_id="u_1", sub_skill_id="reading.tfng", mastery=0.35))
     session.commit()
-    for table in models.Base.metadata.sorted_tables:
-        assert session.execute(table.select()).first() is not None, table.name
+    # Only the core tables: the skill modules add their own to the same metadata.
+    for name in set(models.__all__) - {"Base"}:
+        assert session.scalars(select(getattr(models, name))).first() is not None, name
 
 
 def test_same_session_cannot_be_stored_twice(session: Session) -> None:
