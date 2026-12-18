@@ -1,6 +1,6 @@
 # backend/ — Flask API
 
-The skeleton is up: app factory, env config, JWT auth, one blueprint per module, migrations, pytest + ruff. Module owners fill in their `501` stubs — see `../agents/README.md` for ownership.
+The skeleton and M1 (Reading & Listening) are up. Module ownership is in `../agents/README.md`.
 
 ## Structure
 
@@ -9,22 +9,24 @@ backend/
   app/
     __init__.py           # create_app() factory + /api/health
     config.py             # env-based config (dev / test / prod) via FLASK_CONFIG
-    extensions.py         # db, migrate, jwt — bound in the factory
+    extensions.py         # db, migrate, jwt; db shares the metadata of models.Base
+    identity.py           # current_user_id(): who is calling, browser or module
+    schemas.py            # AttemptEvent, shared by M1-M3
+    llm.py                # get_chat_model(), the shared LangChain model
     models/
-      user.py             # users table (import new models in models/__init__.py)
+      content.py          # content_items, shared by M1-M3
+      user.py             # provisional users table until Tahreem's core.py lands
     modules/
-      auth/               # Syed — register / login / refresh / me  (WORKING)
-      reading/            # Syed — M1: generate + submit stubs
-      listening/          # Syed — M1: generate + submit stubs
-      writing/            # Alisha — M2: generate + submit stubs
-      speaking/           # Bisma — M3: generate + submit stubs
-      planner/            # Tahreem — M4: onboarding/events/today/progress stubs
+      __init__.py         # registers every module that has a routes.py
+      auth/               # Syed: register / login / refresh / me
+      reading/            # Syed: passage generator, sample set
+      listening/          # Syed: script generator, text-to-speech, sample sets
+      reading_listening/  # Syed: scoring, bands, validator agent, sessions, events
+      writing/            # Alisha: generate + submit stubs (501)
+      speaking/           # Bisma: on feature/m3-speaking
+      planner/            # Tahreem: on TahreemZafar
   migrations/             # Flask-Migrate (excluded from ruff)
-  tests/                  # pytest — conftest provides app/client/auth_headers
-  run.py                  # flask --app run.py ...
-  requirements.txt        # runtime deps
-  requirements-dev.txt    # + pytest, ruff
-  .env.example            # copy to .env, never commit .env
+  tests/                  # pytest; fixtures are described below
 ```
 
 ## First run
@@ -40,10 +42,28 @@ flask --app run.py run --debug             # → http://localhost:5000
 `GET /api/health` should return `{"status": "ok"}`. Auth works end-to-end:
 `POST /api/auth/register` → `POST /api/auth/login` → `GET /api/auth/me` with `Authorization: Bearer <token>`.
 
+## Reading and Listening API
+
+`{skill}` is `reading` or `listening`. Every endpoint needs a login token, or `user_id` when another module calls it in-process.
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/{skill}/generate` | Make a set. All settings are optional: `sub_skill` or `question_types`, `question_count` (up to 20), `difficulty`, `topic`, `module_type`, `timed`, `planned_task_id`, and `section` for Listening. Replies 201 with `content_id`, `session_id` and the questions, never the answers. |
+| `GET /api/{skill}/content/<content_id>` | Open a set made earlier, e.g. overnight |
+| `GET /api/listening/audio/<content_id>` | The recording (WAV) |
+| `POST /api/{skill}/submit` | `content_id`, `session_id`, `answers` and `time_sec` by question id, `duration_sec`. Scores, sends one attempt event, and returns the result with evidence sentences. |
+
+- Retry `/submit` with the same `session_id`: it returns the saved result. A set can be submitted once.
+- If the planner is down, the event is kept and sent with the student's next submission, or by `flask --app run.py reading resend-events`.
+- With no `LLM_PROVIDER`, `/generate` serves the bundled sample sets (`"source": "sample"`). With no `TTS_PROVIDER`, the browser reads the Listening script aloud.
+- Band tables and accepted spellings are in `app/modules/reading_listening/config/`.
+
 ## Conventions
 
-- One **blueprint per module**, registered in `app/modules/__init__.py` — modules never import each other's internals; integration is via `docs/integration-contract.md`
-- Protected endpoints use `@jwt_required()`; the current user is `get_jwt_identity()` → `User` id
-- Add models under `app/models/`, import them in `models/__init__.py`, then `flask db migrate -m "..."` + `flask db upgrade`
+- One **blueprint per module** in `<module>/routes.py`, registered in `app/modules/__init__.py`. Modules never import each other's internals; they integrate via `docs/integration-contract.md`
+- Get the student with `current_user_id()` from `app.identity`, never from the request body
+- Call another module with `current_app.test_client()` and put `user_id` in the body
+- New tables inherit from `app.models.Base`. Import the model in your module's code, then `flask db migrate -m "..."` + `flask db upgrade`
+- In tests, `client` acts as another module and `browser` as a student's browser, which needs `auth_headers`
 - Type hints everywhere; `ruff check .` + `ruff format --check .` and `pytest` must pass before you report done
 - Dev DB is SQLite (`instance/dev.db`); prod uses `DATABASE_URL` (Cloud SQL Postgres)

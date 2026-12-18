@@ -25,4 +25,4 @@ Software Engineering course project (team of four): a complete AI IELTS preparat
 
 ## Status
 
-Soft launch — repo scaffolded for development (docs + agent briefs). `backend/` and `frontend/` skeletons are next (see `agents/syed.md` and `agents/bisma.md`).
+M1 (Reading & Listening), login and the Flask skeleton are in place; see `backend/README.md`. Latest changes for every member: [docs/updates/](./docs/updates/).
