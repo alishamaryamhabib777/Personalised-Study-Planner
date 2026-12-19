@@ -6,9 +6,10 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Attempt, AttemptItem, LearnerGoal, PlanTask, StudyPlan, User
+from app.models import Attempt, AttemptItem, LearnerGoal, Mastery, PlanTask, StudyPlan, User
 from app.modules.planner.diagnosis import Goal
 from app.modules.planner.events import AttemptEvent
+from app.modules.planner.learner_model import LearnerModel
 from app.modules.planner.planner import (
     Status,
     Task,
@@ -142,6 +143,18 @@ def load_history(db: Session, user_id: str) -> list[AttemptEvent]:
         )
         for a in attempts
     ]
+
+
+def save_mastery(db: Session, user_id: str, model: LearnerModel) -> None:
+    """Store the current mastery of every sub-skill the student has tried."""
+    for sub_skill, value in model.mastery.items():
+        row = db.get(Mastery, (user_id, sub_skill)) or Mastery(
+            user_id=user_id, sub_skill_id=sub_skill
+        )
+        row.mastery = value
+        row.band_estimate = model.criterion_bands.get(sub_skill)
+        row.updated_at = datetime.now(UTC)
+        db.add(row)
 
 
 # --- plans ---

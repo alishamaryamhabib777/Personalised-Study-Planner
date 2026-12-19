@@ -13,7 +13,7 @@ from helpers import MONDAY
 from sqlalchemy import event, select
 
 from app.identity import InternalClient
-from app.models import Base, PlanTask, StudyPlan, SubSkill, User
+from app.models import Base, Mastery, PlanTask, StudyPlan, SubSkill, User
 from app.modules.planner.routes import init_planner, planner_bp, run_nightly
 from app.modules.planner.taxonomy import SUB_SKILLS
 
@@ -160,7 +160,64 @@ def test_unknown_user_cannot_onboard(client: FlaskClient) -> None:
     assert onboard(client, user_id="nobody").status_code == 404
 
 
+def test_goal_can_be_read_back(client: FlaskClient) -> None:
+    assert client.get("/api/onboarding?user_id=u_1042").status_code == 404
+    onboard(client, skill_targets={"writing": 7.5})
+    goal = client.get("/api/onboarding?user_id=u_1042").json
+    assert goal == {
+        "module_type": "academic",
+        "target_overall": 7.0,
+        "skill_targets": {"writing": 7.5},
+        "exam_date": "2027-03-15",
+        "minutes_per_day": 90,
+        "days_off": [6],
+    }
+
+
+# --- plan for the calendar ---
+
+
+def test_plan_lists_every_day_including_days_off(client: FlaskClient) -> None:
+    onboard(client)
+    body = client.get("/api/planner/plan?user_id=u_1042&days=7").json
+    assert body["today"] == "2027-02-08"
+    days = body["days"]
+    assert [d["date"] for d in days] == [f"2027-02-{n:02d}" for n in range(8, 15)]
+    sunday = days[6]
+    assert sunday["day_off"] and sunday["tasks"] == []
+    assert all(d["tasks"] for d in days[:6])
+    assert days[0]["tasks"] == todays(client)
+
+
+def test_plan_stops_before_the_exam(client: FlaskClient) -> None:
+    onboard(client)
+    body = client.get("/api/planner/plan?user_id=u_1042&from=2027-03-10&days=30").json
+    assert body["days"][-1]["date"] == "2027-03-14"
+
+
+@pytest.mark.parametrize("query", ["from=tomorrow", "days=0", "days=100", "days=x"])
+def test_bad_plan_request(client: FlaskClient, query: str) -> None:
+    onboard(client)
+    assert client.get(f"/api/planner/plan?user_id=u_1042&{query}").status_code == 400
+
+
+def test_plan_before_onboarding(client: FlaskClient) -> None:
+    assert client.get("/api/planner/plan?user_id=u_1042").status_code == 404
+
+
 # --- events ---
+
+
+def test_event_updates_the_mastery_table(client: FlaskClient, app: Flask) -> None:
+    onboard(client)
+    client.post("/api/planner/events", json=fixture_event("reading"))
+    client.post("/api/planner/events", json=fixture_event("writing"))
+    with app.app_context():
+        db = app.extensions["sqlalchemy"].session
+        rows = {m.sub_skill_id: m for m in db.scalars(select(Mastery))}
+    assert rows["reading.tfng"].mastery == pytest.approx(0.35)
+    assert rows["reading.tfng"].band_estimate is None
+    assert rows["writing.cc"].band_estimate == 5.5
 
 
 def test_event_is_saved_and_plan_updated(client: FlaskClient, app: Flask) -> None:
@@ -273,3 +330,20 @@ def test_a_browser_only_reaches_its_own_data(client: FlaskClient, app: Flask) ->
     assert browser.post("/api/planner/events", json=event).status_code == 401
     assert browser.post("/api/planner/events", json=event, headers=other).status_code == 403
     assert browser.post("/api/onboarding", json={"user_id": "u_1042"}).status_code in (400, 401)
+
+
+def test_browser_onboards_and_reads_its_plan_with_only_a_login(app: Flask) -> None:
+    browser = FlaskClient(app, app.response_class)
+    own = {"Authorization": f"Bearer {create_access_token('u_1042')}"}
+    goal = {
+        "module_type": "academic",
+        "target_overall": 7.0,
+        "exam_date": "2027-03-15",
+        "minutes_per_day": 90,
+    }
+    assert browser.get("/api/onboarding", headers=own).status_code == 404
+    assert browser.post("/api/onboarding", json=goal, headers=own).status_code == 201
+    assert browser.get("/api/onboarding", headers=own).json["target_overall"] == 7.0
+    plan = browser.get("/api/planner/plan", headers=own)
+    assert plan.status_code == 200
+    assert plan.json["days"][0]["tasks"]
