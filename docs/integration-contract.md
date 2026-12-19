@@ -99,10 +99,12 @@ Reserved IDs are rejected until they are added to the file.
 | Endpoint | Owner | Purpose |
 |---|---|---|
 | `POST /api/onboarding` | M4 | Save goals and start the diagnostic |
+| `GET /api/onboarding` | M4 | The student's current goal, to fill in the form when they change it (`404` before onboarding) |
 | `POST /api/{skill}/generate` | M1, M2, M3 | Generate content with given settings; called by the student or by the planner's content agent |
 | `POST /api/{skill}/submit` | M1, M2, M3 | Score an attempt and emit the attempt event |
 | `POST /api/planner/events` | M4 | Receive an attempt event and run the agent graph |
 | `GET /api/planner/today` | M4 | Today's tasks with reasons |
+| `GET /api/planner/plan?from=&days=` | M4 | The plan day by day for the dashboard calendar (default: 14 days from today, at most 62) |
 | `GET /api/progress` | M4 | Band trajectory and criterion breakdown for the dashboard |
 
 ## Core tables

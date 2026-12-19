@@ -7,7 +7,7 @@ day, between 02:00 and 06:00 in their own time zone)
 
 import json
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal, Self
 from zoneinfo import ZoneInfo
 
@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.identity import current_user_id
-from app.models import StudyPlan, User
+from app.models import LearnerGoal, StudyPlan, User
 from app.modules.planner import store
 from app.modules.planner.content import FlaskGenerator, Generator
 from app.modules.planner.diagnosis import Goal
@@ -29,6 +29,7 @@ from app.modules.planner.graph import PlannerState, build_graph
 from app.modules.planner.learner_model import (
     LearnerModel,
     apply_event,
+    build_learner_model,
     round_band,
 )
 from app.modules.planner.planner import Task, TaskType
@@ -120,7 +121,8 @@ Band = Annotated[float, Field(ge=0, le=9, multiple_of=0.5)]
 class OnboardingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    user_id: str
+    # Only other modules send this; a browser is identified by its login.
+    user_id: str | None = None
     module_type: Literal["academic", "general_training"]
     target_overall: Annotated[float, Field(ge=4, le=9, multiple_of=0.5)]
     skill_targets: dict[Literal["reading", "listening", "writing", "speaking"], Band] = Field(
@@ -182,6 +184,24 @@ def onboarding() -> tuple[Response, int]:
     return jsonify(status="planned", today=todays), 200 if plan else 201
 
 
+@planner_bp.get("/onboarding")
+def current_goal() -> tuple[Response, int]:
+    """The student's goal, to fill in the form when they change it."""
+    db = _db()
+    row = db.get(LearnerGoal, current_user_id())
+    if row is None:
+        return _error("no goal yet", 404)
+    goal = store.goal_from_row(row)
+    return jsonify(
+        module_type=goal.module_type,
+        target_overall=goal.target_overall,
+        skill_targets=goal.skill_targets or {},
+        exam_date=goal.exam_date.isoformat(),
+        minutes_per_day=goal.minutes_per_day,
+        days_off=sorted(goal.days_off),
+    ), 200
+
+
 # --- POST /api/planner/events ---
 
 
@@ -205,6 +225,7 @@ def receive_event() -> tuple[Response, int]:
     task_id = event.planned_task_id if event.planned_task_id in task_ids else None
     history = store.load_history(db, user.id)
     store.save_attempt(db, event, task_id)
+    store.save_mastery(db, user.id, build_learner_model([*history, event]))
 
     goal = store.load_goal(db, user.id)
     if plan is not None and goal is not None:
@@ -239,6 +260,55 @@ def today_tasks() -> tuple[Response, int]:
     return jsonify(date=today.isoformat(), tasks=todays), 200
 
 
+# --- GET /api/planner/plan ---
+
+MAX_PLAN_DAYS = 62
+
+
+@planner_bp.get("/planner/plan")
+def plan_days() -> tuple[Response, int]:
+    """The plan day by day, for the calendar. ?from=YYYY-MM-DD&days=14
+
+    Days off and days without tasks are included, so the calendar has no gaps.
+    """
+    db = _db()
+    user = store.get_user(db, current_user_id())
+    if user is None:
+        return _error("unknown user", 404)
+    today = _local_now(user).date()
+    try:
+        first = date.fromisoformat(request.args.get("from") or today.isoformat())
+        count = int(request.args.get("days", "14"))
+    except ValueError:
+        return _error("from must be YYYY-MM-DD and days a number", 400)
+    if not 1 <= count <= MAX_PLAN_DAYS:
+        return _error(f"days must be between 1 and {MAX_PLAN_DAYS}", 400)
+    goal = store.load_goal(db, user.id)
+    _, tasks = store.load_plan(db, user.id)
+    db.commit()  # releases the lock taken by load_plan
+    if goal is None:
+        return _error("no goal yet", 404)
+
+    days = []
+    for offset in range(count):
+        day = first + timedelta(days=offset)
+        if day >= goal.exam_date:
+            break
+        days.append(
+            {
+                "date": day.isoformat(),
+                "day_off": day.weekday() in goal.days_off,
+                "tasks": [_task_json(t) for t in tasks if t.date == day and t.status != "dropped"],
+            }
+        )
+    return jsonify(
+        today=today.isoformat(),
+        exam_date=goal.exam_date.isoformat(),
+        minutes_per_day=goal.minutes_per_day,
+        days=days,
+    ), 200
+
+
 # --- GET /api/progress ---
 
 
@@ -250,6 +320,7 @@ def progress() -> tuple[Response, int]:
     if user is None:
         return _error("unknown user", 404)
     goal = store.load_goal(db, user.id)
+    zone = ZoneInfo(user.timezone)
 
     model = LearnerModel()
     trajectory: dict[str, list[dict[str, Any]]] = {skill: [] for skill in SKILLS}
@@ -257,7 +328,7 @@ def progress() -> tuple[Response, int]:
         model = apply_event(model, event)
         trajectory[event.skill].append(
             {
-                "date": event.completed_at.date().isoformat(),
+                "date": event.completed_at.astimezone(zone).date().isoformat(),
                 "band": event.band,
                 "estimate": round_band(model.skill_bands[event.skill]),
             }

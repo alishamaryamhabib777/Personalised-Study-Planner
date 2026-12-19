@@ -13,7 +13,7 @@ The tables are defined in `backend/app/models/core.py`. That file is the exact s
 | `sub_skills` | one sub-skill | Filled from `backend/app/modules/planner/config/sub_skills.json`. |
 | `attempts` | one finished session | `session_id` is the primary key, so a session cannot be counted twice. |
 | `attempt_items` | one Reading or Listening question | Key is `session_id` + `position` (order in the event). |
-| `mastery` | one student's level in one sub-skill | `mastery` is 0–1. `band_estimate` is filled only for Writing and Speaking criteria. |
+| `mastery` | one student's level in one sub-skill | Updated after every attempt. `mastery` is 0–1. `band_estimate` is filled only for Writing and Speaking criteria. |
 | `study_plan` | one student's plan | One plan per student. Re-planning edits its tasks; it never creates a second plan. `last_nightly_on` makes sure the overnight run happens once a day. |
 | `plan_tasks` | one task on one day | See below. |
 
