@@ -6,6 +6,8 @@ from typing import Any
 
 from app.llm import get_chat_model
 
+from .llm_utils import response_text
+
 
 def round_half(value: float) -> float:
     return math.floor(value * 2 + 0.5) / 2
@@ -13,11 +15,6 @@ def round_half(value: float) -> float:
 
 def word_count(text: str) -> int:
     return len(re.findall(r"\b[\w'-]+\b", text, flags=re.UNICODE))
-
-
-def _text(reply: Any) -> str:
-    content = getattr(reply, "content", reply)
-    return content if isinstance(content, str) else str(content)
 
 
 def _llm_score(essay: str, task: int, module_type: str) -> dict[str, float] | None:
@@ -28,13 +25,13 @@ def _llm_score(essay: str, task: int, module_type: str) -> dict[str, float] | No
         "You are an IELTS Writing examiner. Score the essay using the official public band "
         "descriptors for Task 1 Task Achievement or Task 2 Task Response, Coherence and "
         "Cohesion, Lexical Resource, and Grammatical Range and Accuracy. "
-        f"This is Academic Task {task}, module type {module_type}. "
+        f"This is an IELTS {module_type.replace('_', ' ')} Writing Task {task}. "
         "Reply with ONLY JSON containing tr, cc, lr, gra, with 0-9 bands in 0.5 steps.\n\n"
         f"Essay:\n{essay}"
     )
     try:
         match = re.search(
-            r"\{.*\}", re.sub(r"```(?:json)?", "", _text(llm.invoke(prompt))), re.DOTALL
+            r"\{.*\}", re.sub(r"```(?:json)?", "", response_text(llm.invoke(prompt))), re.DOTALL
         )
         data = json.loads(match.group(0)) if match else {}
         result: dict[str, float] = {}

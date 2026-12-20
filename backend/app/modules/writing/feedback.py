@@ -3,6 +3,8 @@ from typing import Any
 
 from app.llm import get_chat_model
 
+from .llm_utils import response_text
+
 
 def model_answer(prompt: str, task: int) -> str | None:
     llm = get_chat_model(temperature=0.7)
@@ -21,9 +23,7 @@ def model_answer(prompt: str, task: int) -> str | None:
         f"Prompt:\n{prompt}"
     )
     try:
-        reply = llm.invoke(response)
-        content = getattr(reply, "content", reply)
-        return content if isinstance(content, str) else str(content)
+        return response_text(llm.invoke(response))
     except Exception:  # noqa: BLE001 - feedback is optional
         return None
 
