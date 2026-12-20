@@ -7,8 +7,8 @@ import { login, register } from "@/lib/auth";
 /** Only paths inside this site, so a link cannot send the student elsewhere after login. */
 function nextPath(): string {
   const next = new URLSearchParams(window.location.search).get("next") ?? "";
-  const url = new URL(next || "/reading", window.location.origin);
-  return url.origin === window.location.origin ? url.pathname + url.search : "/reading";
+  const url = new URL(next || "/dashboard", window.location.origin);
+  return url.origin === window.location.origin ? url.pathname + url.search : "/dashboard";
 }
 
 export default function LoginPage() {
