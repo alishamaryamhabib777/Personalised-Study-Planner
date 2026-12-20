@@ -1,8 +1,8 @@
 """LLM judge + band-8 model answer via LangChain. Everything degrades to None without a key.
 
-Env: LLM_PROVIDER=openai|anthropic, the provider's API key, and LLM_MODEL (required for
-anthropic; defaults to gpt-4o-mini for openai). Install only what you use:
-  pip install langchain-openai      or      pip install langchain-anthropic
+Env: LLM_PROVIDER=google|openai|anthropic, the provider's API key, and LLM_MODEL (required
+for google and anthropic; defaults to gpt-4o-mini for openai). Install only what you use:
+  pip install langchain-google-genai, langchain-openai or langchain-anthropic
 """
 
 import json
@@ -22,6 +22,10 @@ def get_llm() -> Any | None:
     provider = os.getenv("LLM_PROVIDER", "").lower()
     model = os.getenv("LLM_MODEL", "")
     try:
+        if provider == "google" and os.getenv("GOOGLE_API_KEY") and model:
+            from langchain_google_genai import ChatGoogleGenerativeAI
+
+            return ChatGoogleGenerativeAI(model=model, temperature=0)
         if provider == "openai" and os.getenv("OPENAI_API_KEY"):
             from langchain_openai import ChatOpenAI
 
@@ -54,7 +58,9 @@ def parse_judgment(text: str) -> dict[str, float] | None:
 
 def _text(reply: Any) -> str:
     content = getattr(reply, "content", reply)
-    return content if isinstance(content, str) else str(content)
+    if isinstance(content, list):  # Gemini can return a list of blocks
+        return "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+    return str(content)
 
 
 def llm_judge(transcript: str, features: Features) -> dict[str, float] | None:

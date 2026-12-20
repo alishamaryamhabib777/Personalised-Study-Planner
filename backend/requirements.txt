@@ -9,7 +9,8 @@ langgraph>=0.2
 tzdata
 
 # Optional, only for what you configure in .env:
-#   langchain-openai or langchain-anthropic   LLM_PROVIDER
+#   langchain-google-genai, langchain-openai
+#   or langchain-anthropic                    LLM_PROVIDER
 #   google-cloud-texttospeech                 TTS_PROVIDER=google (Listening audio)
 #   google-cloud-storage                      AUDIO_BUCKET (Listening audio in production)
 #   psycopg[binary]                           Postgres DATABASE_URL

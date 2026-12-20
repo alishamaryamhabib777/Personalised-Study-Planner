@@ -1,7 +1,7 @@
 """The shared LangChain chat model, chosen by environment variables.
 
-LLM_PROVIDER=openai|anthropic, LLM_MODEL, and the provider's API key.
-Install the matching package: langchain-openai or langchain-anthropic.
+LLM_PROVIDER=google|openai|anthropic, LLM_MODEL, and the provider's API key.
+Install the matching package: langchain-google-genai, langchain-openai or langchain-anthropic.
 """
 
 import os
@@ -20,10 +20,14 @@ def get_chat_model(temperature: float = 0.7) -> ChatModel | None:
     if not provider:
         return None
     model = os.getenv("LLM_MODEL", "").strip()
-    if provider not in {"openai", "anthropic"}:
-        raise RuntimeError("LLM_PROVIDER must be 'openai' or 'anthropic'")
+    if provider not in {"google", "openai", "anthropic"}:
+        raise RuntimeError("LLM_PROVIDER must be 'google', 'openai' or 'anthropic'")
     if not model:
         raise RuntimeError("LLM_PROVIDER is set but LLM_MODEL is empty")
+    if provider == "google":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(model=model, temperature=temperature)
     if provider == "openai":
         from langchain_openai import ChatOpenAI
 
