@@ -69,11 +69,13 @@ RULES = {
     "form_completion": '"question" is one line of a form: a label and a gap written as ______, '
     'e.g. "Postcode: ______".',
     "note_completion": '"question" is one line of notes with a gap written as ______.',
-    "table_completion": '"question" is the cell text with a gap written as ______. "row" and '
-    '"column" are the headings of that cell. The questions together form one table.',
+    "table_completion": '"question" is the cell text. It must contain a gap written as ______, '
+    'e.g. "______ per person" or just "______". "row" and "column" are the headings of '
+    "that cell. The questions together form one table.",
 }
 _ANSWER_RULE = (
-    ' "answer_key" is words exactly as spoken in the text: at most two words and/or a number. '
+    ' "answer_key" is words exactly as spoken in the text: one or two words and/or one number, '
+    "never three words. Put any other words in the question. "
     "List the questions in the order the answers are heard."
 )
 

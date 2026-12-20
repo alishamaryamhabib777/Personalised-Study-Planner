@@ -127,3 +127,9 @@ def test_short_passage_and_broken_llm(client, monkeypatch):
     use(monkeypatch, reading, Broken())
     resp = post(client, "reading")
     assert resp.status_code == 502 and "sk-123" not in resp.get_data(True)
+
+
+@pytest.mark.parametrize("type_name", ["mcq", "matching_headings"])
+def test_prompt_shows_the_option_format(type_name):
+    """Without it a real LLM invents its own format and every question is rejected."""
+    assert '[{"key": ' in reading.RULES[type_name]
