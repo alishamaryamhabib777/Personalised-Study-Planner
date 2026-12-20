@@ -8,9 +8,11 @@ langchain-core>=0.3
 langgraph>=0.2
 tzdata
 matplotlib>=3.8
+gunicorn>=23.0
+psycopg[binary]>=3.2
+langchain-google-genai>=2.0
 
 # Optional, only for what you configure in .env:
-#   langchain-openai or langchain-anthropic   LLM_PROVIDER
+#   langchain-openai, langchain-anthropic, or langchain-google-genai   LLM_PROVIDER
 #   google-cloud-texttospeech                 TTS_PROVIDER=google (Listening audio)
 #   google-cloud-storage                      AUDIO_BUCKET (Listening audio in production)
-#   psycopg[binary]                           Postgres DATABASE_URL
