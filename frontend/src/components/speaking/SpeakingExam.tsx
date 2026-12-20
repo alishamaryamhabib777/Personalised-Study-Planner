@@ -236,11 +236,12 @@ export function SpeakingExam() {
     );
   }
 
-  if (busy && idx >= steps.length - 1 && answers.length === steps.length) {
+  if (busy) {
     return <p role="status">Scoring your answers...</p>;
   }
 
   const step = steps[idx];
+  const last = answers.at(-1);
   return (
     <div>
       <p><small>Question {idx + 1} of {steps.length}</small></p>
@@ -249,6 +250,20 @@ export function SpeakingExam() {
       ) : (
         <AnswerStep key={`ans-${idx}`} step={step} onAnswered={handleAnswered} />
       )}
+      {last ? (
+        <Card title={last.words ? "What we heard in your last answer" : "Your last answer"}>
+          <p>{last.text || "No words were recognised."}</p>
+          {last.words ? <p><small>{last.words.length} words in {Math.round(last.durationSec)} seconds</small></p> : null}
+          {answers.length < steps.length ? (
+            <>
+              <Button variant="secondary" size="sm" onClick={() => void finish(answers)}>
+                Finish now and see my score
+              </Button>
+              <p><small>You have answered {answers.length} of {steps.length}. Fewer answers give a less reliable band.</small></p>
+            </>
+          ) : null}
+        </Card>
+      ) : null}
       {error ? (
         <div role="alert">
           <p style={{ color: "var(--ui-danger)" }}>{error}</p>
