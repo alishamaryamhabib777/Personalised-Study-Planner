@@ -47,8 +47,10 @@ Code paths are under `backend/app/modules/`, tests under `backend/tests/m1/`.
 
 ## Known limits
 
-- The generators and Google text-to-speech have been tested with fakes only, not with real providers.
+- Tried with real Gemini and Google speech on a few sets. Questions sometimes repeat a fact, and passages sometimes credit invented figures to real organisations.
+- The length of Listening audio is approximate.
+- The free-usage count (`app/usage.py`) covers only calls made through this app and its database.
 - The band tables are approximate public conversions.
-- Not built: map and plan completion, the other Reading types, and the full timed mock. Listening Sections 2 and 3 need an LLM and have not been tried.
+- Not built: map and plan completion, the other Reading types, and the full timed mock. Listening Sections 2 and 3 need an LLM and are not in the page's list yet.
 - "Play once" is enforced in the page, not on the server.
-- Without text-to-speech, the Listening script is sent to the browser to be read aloud, so a student could look it up. This is for development only.
+- Without text-to-speech, the Listening script is sent to the browser to be read aloud, so a student could look it up. This also happens when the free allowance is used up.
