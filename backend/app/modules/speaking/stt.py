@@ -6,17 +6,19 @@
               Gives word confidences (used as the pronunciation proxy).
   (unset)  -> raises SttNotConfigured; the API answers 501 and the UI falls back to typed text.
 
-Returns a list of {"word", "start", "end", "confidence"} (seconds). UNTESTED against the real
-services (needs keys): try it with a short recording first. Audio goes to Cloud Storage in
-production, never into the repo.
+Returns a list of {"word", "start", "end", "confidence"} (seconds). Google is tested with
+recordings of up to two minutes; Whisper is UNTESTED against the real service. Audio
+goes to Cloud Storage in production, never into the repo.
 """
 
 import os
 from typing import Any
 
+STREAM_CHUNK_BYTES = 15_000  # Google allows at most 25 KB per message
+
 
 class SttNotConfigured(RuntimeError):
-    pass
+    """Students type their answers instead."""
 
 
 def transcribe(audio: bytes, filename: str = "audio.webm") -> list[dict[str, Any]]:
@@ -55,17 +57,26 @@ def _google(audio: bytes) -> list[dict[str, Any]]:
         enable_word_time_offsets=True,
         enable_word_confidence=True,
     )
-    op = client.long_running_recognize(config=config, audio=speech.RecognitionAudio(content=audio))
-    response = op.result(timeout=180)
+    # Streaming, because a normal request refuses recordings of about a minute or more
+    # unless they are in Cloud Storage. Part 2 answers last up to two minutes.
+    chunks = (
+        speech.StreamingRecognizeRequest(audio_content=audio[i : i + STREAM_CHUNK_BYTES])
+        for i in range(0, len(audio), STREAM_CHUNK_BYTES)
+    )
+    responses = client.streaming_recognize(
+        config=speech.StreamingRecognitionConfig(config=config), requests=chunks, timeout=180
+    )
     words: list[dict[str, Any]] = []
-    for result in response.results:
-        for w in result.alternatives[0].words:
-            words.append(
-                {
-                    "word": w.word,
-                    "start": w.start_time.total_seconds(),
-                    "end": w.end_time.total_seconds(),
-                    "confidence": float(w.confidence),
-                }
-            )
+    for response in responses:
+        for result in response.results:
+            if result.is_final and result.alternatives:
+                words += [
+                    {
+                        "word": w.word,
+                        "start": w.start_time.total_seconds(),
+                        "end": w.end_time.total_seconds(),
+                        "confidence": float(w.confidence),
+                    }
+                    for w in result.alternatives[0].words
+                ]
     return words

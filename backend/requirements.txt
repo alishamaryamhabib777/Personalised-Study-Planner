@@ -12,5 +12,6 @@ tzdata
 #   langchain-google-genai, langchain-openai
 #   or langchain-anthropic                    LLM_PROVIDER
 #   google-cloud-texttospeech                 TTS_PROVIDER=google (Listening audio)
+#   google-cloud-speech or openai             SPEAKING_STT_PROVIDER (google or whisper)
 #   google-cloud-storage                      AUDIO_BUCKET (Listening audio in production)
 #   psycopg[binary]                           Postgres DATABASE_URL
