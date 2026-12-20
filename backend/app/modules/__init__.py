@@ -13,6 +13,7 @@ _MODULES: dict[str, tuple[str, str | None]] = {
     "writing": ("bp", None),
     "speaking": ("bp", "/api/speaking"),
     "planner": ("planner_bp", None),
+    "usage": ("bp", None),
 }
 
 

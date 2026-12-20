@@ -8,6 +8,7 @@ from typing import Any
 from uuid import uuid4
 
 from app.llm import get_chat_model
+from app.usage import UsageLimitReached
 
 from ..reading_listening.chain import (
     GenerationError,
@@ -90,6 +91,8 @@ def _record(script: Script) -> Recording | None:
     try:
         synthesizer = get_synthesizer()
         return record(synthesizer, script.speakers, script.turns) if synthesizer else None
+    except UsageLimitReached:
+        return None  # the browser reads the script aloud instead
     except Exception as error:  # any provider or network failure
         log.exception("Text-to-speech failed")
         raise GenerationError("text-to-speech failed") from error
@@ -184,7 +187,7 @@ def _content(
         private["audio"] = f"{uuid4().hex}.wav"
         save_audio(private["audio"], recording.wav)
     else:
-        # Development only: without TTS the browser reads the script aloud.
+        # Without TTS, or with no free allowance left, the browser reads it aloud.
         accents = {s.name: s.accent for s in script.speakers}
         public["browser_script"] = [t | {"accent": accents[t["speaker"]]} for t in transcript]
     return Content(f"section_{section}", public, private, questions, stats)

@@ -1,6 +1,6 @@
 {
-  "_note": "Google Cloud Text-to-Speech voice names, by accent and gender. Two each, so two speakers with the same accent sound different.",
-  "british": {"female": ["en-GB-Neural2-A", "en-GB-Neural2-C"], "male": ["en-GB-Neural2-B", "en-GB-Neural2-D"]},
-  "australian": {"female": ["en-AU-Neural2-A", "en-AU-Neural2-C"], "male": ["en-AU-Neural2-B", "en-AU-Neural2-D"]},
-  "north_american": {"female": ["en-US-Neural2-C", "en-US-Neural2-F"], "male": ["en-US-Neural2-A", "en-US-Neural2-D"]}
+  "_note": "Google Cloud Text-to-Speech voice names, by accent and gender. WaveNet only: app/usage.py counts on its 4 million free characters a month. Two each, so two speakers with the same accent sound different.",
+  "british": {"female": ["en-GB-Wavenet-A", "en-GB-Wavenet-C"], "male": ["en-GB-Wavenet-B", "en-GB-Wavenet-D"]},
+  "australian": {"female": ["en-AU-Wavenet-A", "en-AU-Wavenet-C"], "male": ["en-AU-Wavenet-B", "en-AU-Wavenet-D"]},
+  "north_american": {"female": ["en-US-Wavenet-C", "en-US-Wavenet-F"], "male": ["en-US-Wavenet-A", "en-US-Wavenet-D"]}
 }

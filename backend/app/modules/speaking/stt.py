@@ -11,10 +11,14 @@ recordings of up to two minutes; Whisper is UNTESTED against the real service. A
 goes to Cloud Storage in production, never into the repo.
 """
 
+import math
 import os
 from typing import Any
 
+from app.usage import UsageLimitReached, reserve, settle
+
 STREAM_CHUNK_BYTES = 15_000  # Google allows at most 25 KB per message
+MAX_STREAM_SEC = 305  # Google ends a stream after about five minutes
 
 
 class SttNotConfigured(RuntimeError):
@@ -49,6 +53,12 @@ def _whisper(audio: bytes, filename: str) -> list[dict[str, Any]]:
 def _google(audio: bytes) -> list[dict[str, Any]]:
     from google.cloud import speech  # imported lazily
 
+    # Reserve the longest possible stream, because the file does not say how long it is.
+    try:
+        reservation = reserve("stt", MAX_STREAM_SEC)
+    except UsageLimitReached as error:
+        raise SttNotConfigured("This month's free speech-to-text is used up.") from error
+
     client = speech.SpeechClient()
     config = speech.RecognitionConfig(
         encoding=speech.RecognitionConfig.AudioEncoding.WEBM_OPUS,  # browser MediaRecorder default
@@ -67,7 +77,9 @@ def _google(audio: bytes) -> list[dict[str, Any]]:
         config=speech.StreamingRecognitionConfig(config=config), requests=chunks, timeout=180
     )
     words: list[dict[str, Any]] = []
+    billed = 0.0
     for response in responses:
+        billed = max(billed, response.total_billed_time.total_seconds())
         for result in response.results:
             if result.is_final and result.alternatives:
                 words += [
@@ -79,4 +91,6 @@ def _google(audio: bytes) -> list[dict[str, Any]]:
                     }
                     for w in result.alternatives[0].words
                 ]
+    if billed:  # otherwise the whole reservation stays counted
+        settle(reservation, math.ceil(billed))
     return words

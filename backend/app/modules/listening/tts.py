@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from app.usage import reserve
+
 from .script import Speaker, Turn
 
 _VOICES = json.loads((Path(__file__).parent / "config" / "voices.json").read_text("utf-8"))
@@ -75,7 +77,11 @@ class Recording:
 def record(
     synthesizer: Synthesizer, speakers: Sequence[Speaker], turns: Sequence[Turn]
 ) -> Recording:
-    """Voice each turn on its own, so we know exactly when each one starts."""
+    """Voice each turn on its own, so we know exactly when each one starts.
+
+    Raises UsageLimitReached, before any call, if the script does not fit in what
+    is left of the free allowance."""
+    reserve("tts", sum(len(turn.text) for turn in turns))
     voices = choose_voices(speakers)
     pause = b"\x00" * int(PAUSE_SEC * SAMPLE_RATE) * 2
     samples = bytearray()
