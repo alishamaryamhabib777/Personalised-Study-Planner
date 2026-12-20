@@ -1,0 +1,12 @@
+.usage { display: grid; gap: 1rem; }
+.usage > .ui-btn { justify-self: start; }
+.usage h1, .usage p { margin: 0; }
+.usage-left strong { font-size: 2rem; }
+.usage-meter { --usage-fill: var(--ui-primary); height: 12px; margin: 0.6rem 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--usage-fill) 18%, var(--ui-bg)); }
+.usage-meter span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--usage-fill); }
+.usage-meter--low { --usage-fill: var(--ui-warn); }
+.usage-meter--stopped { --usage-fill: var(--ui-danger); }
+.usage-meter--off { --usage-fill: var(--ui-muted); }
+.usage-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.usage-status { font-weight: 600; }
+.usage .usage-note { margin-top: 0.6rem; color: var(--ui-muted); font-size: 0.9rem; }
