@@ -15,6 +15,7 @@ import {
 } from "@/lib/plannerApi";
 import { BandChart } from "./BandChart";
 import { PlanCalendar } from "./PlanCalendar";
+import { PredictionCard } from "./PredictionCard";
 import "./planner.css";
 import { TaskList } from "./TaskList";
 
@@ -70,6 +71,12 @@ export function Dashboard() {
       <Card title="Today">
         <TaskList tasks={todayTasks} />
       </Card>
+
+      <PredictionCard
+        prediction={progress.prediction}
+        targetOverall={progress.target_overall}
+        examDate={plan.exam_date}
+      />
 
       <Card title="Next two weeks">
         <PlanCalendar plan={plan} />

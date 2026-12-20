@@ -105,7 +105,7 @@ Reserved IDs are rejected until they are added to the file.
 | `POST /api/planner/events` | M4 | Receive an attempt event and run the agent graph |
 | `GET /api/planner/today` | M4 | Today's tasks with reasons |
 | `GET /api/planner/plan?from=&days=` | M4 | The plan day by day for the dashboard calendar (default: 14 days from today, at most 62) |
-| `GET /api/progress` | M4 | Band trajectory and criterion breakdown for the dashboard |
+| `GET /api/progress` | M4 | Band trajectory, criterion breakdown and the chance of reaching the target (`prediction`) for the dashboard |
 
 ## Core tables
 
