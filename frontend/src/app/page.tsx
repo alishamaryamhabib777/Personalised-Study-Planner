@@ -5,6 +5,7 @@ import { Card } from "@/components/ui";
 const PRACTICE = [
   { href: "/reading", label: "Reading" },
   { href: "/listening", label: "Listening" },
+  { href: "/writing", label: "Writing" },
   { href: "/speaking", label: "Speaking" },
 ];
 
