@@ -76,6 +76,19 @@ Implemented in `diagnosis.py`, `planner.py` and `replanner.py` in `backend/app/m
 | Cause is time pressure | The next practice in that skill is timed |
 | Goal changed | Every day from tomorrow is planned again |
 
+## Score predictor
+
+`backend/app/modules/planner/predictor.py` (FR-30) estimates the chance of reaching the overall target by the exam date. It is shown on the dashboard and returned by `GET /api/progress` as `prediction`.
+
+- **Starting point:** each skill's current estimate from the learner model.
+- **Rate of improvement:** the trend of the student's own attempts, once there are at least 3 attempts over at least 14 days. With fewer, it assumes 0.05 bands a week. The student's trend is always pulled towards that default, more strongly when there are few attempts, and capped at +0.125 (half a band a month) or −0.1 bands a week, and ±1 band in total.
+- **Uncertainty:** 0.5 band for practice estimates, plus more for each week until the exam.
+- **Overall chance:** 4,000 simulated exam days, rounding each skill and the overall band with the IELTS rules. Skills share half of their luck, because a good or bad day tends to affect all four.
+- **Shown rounded to 5%**, between "under 5%" and "over 95%", so it does not look more exact than it is.
+- There is no prediction until every skill has at least one attempt.
+
+All the numbers are in `config/planner.json` under `prediction`. **They are assumptions, not measurements.** In the pilot, save each student's predicted chance and compare it with their final bands, then adjust the numbers.
+
 ## Agent workflow
 
 `backend/app/modules/planner/graph.py` (LangGraph):

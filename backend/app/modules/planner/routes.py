@@ -33,6 +33,7 @@ from app.modules.planner.learner_model import (
     round_band,
 )
 from app.modules.planner.planner import Task, TaskType
+from app.modules.planner.predictor import forecast, forecast_json
 from app.modules.planner.taxonomy import CRITERION_SKILLS, SKILLS
 
 planner_bp = Blueprint("planner", __name__, url_prefix="/api")
@@ -322,9 +323,10 @@ def progress() -> tuple[Response, int]:
     goal = store.load_goal(db, user.id)
     zone = ZoneInfo(user.timezone)
 
+    history = sorted(store.load_history(db, user.id), key=lambda e: e.completed_at)
     model = LearnerModel()
     trajectory: dict[str, list[dict[str, Any]]] = {skill: [] for skill in SKILLS}
-    for event in sorted(store.load_history(db, user.id), key=lambda e: e.completed_at):
+    for event in history:
         model = apply_event(model, event)
         trajectory[event.skill].append(
             {
@@ -349,6 +351,9 @@ def progress() -> tuple[Response, int]:
         exam_date=goal.exam_date.isoformat() if goal else None,
         trajectory=trajectory,
         criteria=criteria,
+        prediction=forecast_json(forecast(goal, history, _local_now(user).date()))
+        if goal
+        else {"available": False, "reason": "Set a goal first."},
     ), 200
 
 

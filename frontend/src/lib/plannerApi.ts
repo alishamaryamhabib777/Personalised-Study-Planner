@@ -47,6 +47,24 @@ export interface TrajectoryPoint {
   estimate: number; // the skill estimate after the attempt
 }
 
+export interface SkillPrediction {
+  current: number;
+  projected: number; // estimated band on the exam date
+  target: number;
+  chance_text: string;
+}
+
+export type Prediction =
+  | { available: false; reason: string }
+  | {
+      available: true;
+      chance: number;
+      chance_text: string; // "about 40%", "over 95%", "under 5%"
+      label: "likely" | "possible" | "unlikely";
+      skills: Record<Skill, SkillPrediction>;
+      focus: Skill | null; // the skill least likely to reach its target
+    };
+
 export interface Progress {
   note: string;
   overall: number | null;
@@ -55,6 +73,7 @@ export interface Progress {
   exam_date: string | null;
   trajectory: Record<Skill, TrajectoryPoint[]>;
   criteria: Record<"writing" | "speaking", Record<string, number>>;
+  prediction: Prediction;
 }
 
 /** The goal, or null for a student who has not set one yet. */

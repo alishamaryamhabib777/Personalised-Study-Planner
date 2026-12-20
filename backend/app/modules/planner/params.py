@@ -49,12 +49,28 @@ class ExplainParams:
 
 
 @dataclass(frozen=True)
+class PredictionParams:
+    min_attempts_for_trend: int  # fewer attempts: assume the default rate of improvement
+    min_days_for_trend: int  # attempts closer together than this: same
+    prior_gain_per_week: float  # default improvement, in bands per week
+    prior_weight: float  # how many attempts the default counts as
+    max_gain_per_week: float
+    max_loss_per_week: float
+    max_total_change: float  # cap on the change projected up to the exam
+    measurement_sd: float  # how far a practice band may be from the real one
+    drift_sd_per_sqrt_week: float  # extra uncertainty for each week ahead
+    skill_correlation: float  # how much the four skills move together, 0-1
+    simulations: int
+
+
+@dataclass(frozen=True)
 class PlannerParams:
     mastery: MasteryParams
     diagnosis: DiagnosisParams
     planning: PlanningParams
     content: ContentParams
     explain: ExplainParams
+    prediction: PredictionParams
 
 
 def load_params(path: Path = CONFIG_DIR / "planner.json") -> PlannerParams:
@@ -65,6 +81,7 @@ def load_params(path: Path = CONFIG_DIR / "planner.json") -> PlannerParams:
         planning=PlanningParams(**data["planning"]),
         content=ContentParams(**data["content"]),
         explain=ExplainParams(**data["explain"]),
+        prediction=PredictionParams(**data["prediction"]),
     )
 
 
