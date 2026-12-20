@@ -76,6 +76,8 @@ export interface Settings {
   difficulty?: number;
   timed?: boolean;
   section?: number;
+  /** Listening only: about how long the recording is, 30 to 360. */
+  audio_seconds?: number;
 }
 
 interface ContentBySkill {

@@ -90,6 +90,7 @@ class GenerateSettings(BaseModel):
     timed: bool = False
     planned_task_id: Identifier | None = None
     section: Annotated[int, Field(ge=1, le=4)] | None = None  # Listening only
+    audio_seconds: Annotated[int, Field(ge=30, le=360)] | None = None  # Listening only
 
 
 class SubmitRequest(BaseModel):

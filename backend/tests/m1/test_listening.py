@@ -7,6 +7,7 @@ from fakes import FakeLlm, assert_hides_answers, check_sample, post, use
 
 from app.modules.listening import generator as listening
 from app.modules.listening.script import Script, find_turn
+from app.modules.reading_listening.schemas import GenerateSettings
 
 
 @pytest.mark.parametrize("section", [1, 4])
@@ -91,6 +92,48 @@ def test_generated_listening(client, monkeypatch):
     ).get_json()
     # In the order the answers are heard.
     assert [q["question"] for q in body["questions"]] == [f"Stop {i}: ______" for i in (0, 2, 3)]
+
+
+def _script(words):
+    return {
+        "title": "Trip",
+        "speakers": [{"name": "Ann", "gender": "female", "accent": "british"}],
+        "turns": [{"speaker": "Ann", "text": " ".join(["word"] * words)}],
+    }
+
+
+class ScriptLlm:
+    """Writes one script after another, with these word counts."""
+
+    def __init__(self, *lengths):
+        self.lengths = list(lengths)
+        self.prompts = []
+
+    def invoke(self, prompt):
+        self.prompts.append(prompt)
+        return json.dumps(_script(self.lengths.pop(0)))
+
+
+def test_audio_length_sets_the_script_length():
+    settings = GenerateSettings(audio_seconds=120)
+    llm = ScriptLlm(100, 310)
+    script = listening._write_script(llm, 1, settings, seconds=120, facts=8)
+    assert script.word_count() == 310
+    assert "about 120 seconds" in llm.prompts[0] and "had 100 words" in llm.prompts[1]
+
+
+def test_the_closest_script_is_used_if_none_fits():
+    llm = ScriptLlm(100, 250, 390)
+    script = listening._write_script(llm, 1, GenerateSettings(), seconds=120, facts=8)
+    assert script.word_count() == 250
+
+
+def test_audio_length_setting(client):
+    body = post(client, "listening", audio_seconds=60).get_json()
+    assert len(body["questions"]) == 4
+    assert "fixed length" in body["notice"]
+    for seconds in (29, 361):
+        assert post(client, "listening", audio_seconds=seconds).status_code == 400
 
 
 def test_content_belongs_to_its_skill(client):

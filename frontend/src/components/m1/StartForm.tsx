@@ -26,6 +26,7 @@ export function StartForm({ title, types = [], sections, busy, onStart }: StartF
       difficulty: Number(form.get("difficulty")),
       timed: form.get("timed") === "on",
       section: section || undefined,
+      audio_seconds: Number(form.get("audio_seconds") ?? 0) || undefined,
     });
   }
 
@@ -65,7 +66,18 @@ export function StartForm({ title, types = [], sections, busy, onStart }: StartF
             <option value="0.8">Hard</option>
           </select>
         </label>
-        {sections ? null : (
+        {sections ? (
+          <TextField
+            label="Audio length (seconds)"
+            name="audio_seconds"
+            type="number"
+            min={30}
+            max={360}
+            defaultValue={180}
+            required
+            hint="30 to 360. Recordings under 150 seconds have fewer questions"
+          />
+        ) : (
           <p>
             <label>
               <input type="checkbox" name="timed" /> Exam timing (90 seconds per question)

@@ -31,6 +31,9 @@ class Script(BaseModel):
             raise ValueError(f"turns by unknown speakers: {sorted(unknown)}")
         return self
 
+    def word_count(self) -> int:
+        return sum(len(t.text.split()) for t in self.turns)
+
     def source(self) -> str:
         return "\n".join(f"{t.speaker}: {t.text}" for t in self.turns)
 

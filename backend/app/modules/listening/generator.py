@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from app.llm import get_chat_model
+from app.llm import ChatModel, get_chat_model
 from app.usage import UsageLimitReached
 
 from ..reading_listening.chain import (
@@ -28,6 +28,10 @@ from .tts import Recording, get_synthesizer, record
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 DEFAULT_COUNT = 10
+DEFAULT_SECONDS = 240
+SECONDS_PER_QUESTION = 15  # a short recording cannot hold ten answers
+WORDS_PER_MINUTE = 155  # measured on the Google voices, with the pauses between turns
+LENGTH_TOLERANCE = 0.15
 QUESTION_TIME_SEC = 30  # to read the questions before the recording starts
 
 
@@ -81,6 +85,40 @@ _ANSWER_RULE = (
 )
 
 
+def _write_script(
+    llm: ChatModel, section: int, settings: GenerateSettings, seconds: int, facts: int
+) -> Script:
+    """Ask again if the length is wrong, then use the closest one."""
+    details = SECTIONS[section]
+    target = round(seconds * WORDS_PER_MINUTE / 60)
+    words = range(round(target * (1 - LENGTH_TOLERANCE)), round(target * (1 + LENGTH_TOLERANCE)))
+    prompt = load_prompt(
+        HERE / "prompts" / "script.md",
+        section=section,
+        situation=details.situation,
+        topic=settings.topic,
+        difficulty=settings.difficulty,
+        speakers=details.speakers,
+        facts=facts,
+        seconds=seconds,
+        min_words=words[0],
+        max_words=words[-1],
+    )
+    request = prompt
+    scripts: list[Script] = []
+    for _ in range(3):
+        script = ask(llm, request, Script)
+        scripts.append(script)
+        if script.word_count() in words:
+            break
+        log.info("Script has %d words; wanted about %d", script.word_count(), target)
+        request = (
+            f"{prompt}\n\nYour last script had {script.word_count()} words. Rewrite it with "
+            f"about {target} words:\n{script.model_dump_json()}"
+        )
+    return min(scripts, key=lambda s: abs(s.word_count() - target))
+
+
 def _sample(section: int) -> tuple[Script, list[dict[str, Any]]]:
     path = HERE / "samples" / f"section_{section}.json"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -110,7 +148,9 @@ def _pick_section(settings: GenerateSettings) -> int:
 def generate(settings: GenerateSettings) -> Content:
     section = _pick_section(settings)
     types, notice = pick_types("listening", settings, default=SECTIONS[section].types)
-    total = min(settings.question_count or DEFAULT_COUNT, MAX_QUESTIONS)
+    seconds = settings.audio_seconds or DEFAULT_SECONDS
+    default_count = min(DEFAULT_COUNT, seconds // SECONDS_PER_QUESTION)
+    total = min(settings.question_count or default_count, MAX_QUESTIONS)
     counts = split_count(total, types)
 
     llm = get_chat_model()
@@ -119,6 +159,8 @@ def generate(settings: GenerateSettings) -> Content:
         if section in (2, 3):
             raise GenerationError("Sections 2 and 3 need an LLM; set LLM_PROVIDER")
         script, rows = _sample(section)
+        if settings.audio_seconds:
+            notice = f"{notice or ''} The sample recording has a fixed length.".strip()
         questions = [
             Question(id="", sub_skill=f"listening.{t}", **row)
             for t, count in counts.items()
@@ -127,17 +169,7 @@ def generate(settings: GenerateSettings) -> Content:
         if not questions:
             raise GenerationError(f"the Section {section} sample has no {types[0]} questions")
     else:
-        details = SECTIONS[section]
-        prompt = load_prompt(
-            HERE / "prompts" / "script.md",
-            section=section,
-            situation=details.situation,
-            topic=settings.topic,
-            difficulty=settings.difficulty,
-            speakers=details.speakers,
-            facts=total + 4,
-        )
-        script = ask(llm, prompt, Script)
+        script = _write_script(llm, section, settings, seconds, facts=total + 4)
         rules = {t: rule + _ANSWER_RULE for t, rule in RULES.items()}
         built = build_questions(
             llm, "listening", script.source(), counts, settings.difficulty, rules
