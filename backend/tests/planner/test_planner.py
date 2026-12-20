@@ -1,3 +1,4 @@
+import time
 from datetime import timedelta
 from itertools import pairwise
 
@@ -79,3 +80,13 @@ def test_reasons_show_bands_in_half_steps() -> None:
 
 def test_no_days_left_gives_empty_plan() -> None:
     assert build_plan(goal(), ALL_SKILLS, goal().exam_date) == []
+
+
+def test_year_long_plan_is_quick() -> None:
+    """NFR-02: re-planning within 60 s. A year at 240 minutes a day has 4,000+ tasks."""
+    start = time.perf_counter()
+    plan = build_plan(
+        goal(exam_date=MONDAY + timedelta(days=365), minutes_per_day=240), ALL_SKILLS, MONDAY
+    )
+    assert len(plan) > 4000
+    assert time.perf_counter() - start < 5
