@@ -13,6 +13,7 @@ Software Engineering course project (team of four): a complete AI IELTS preparat
 | [agents/](./agents/) | Per-member agent briefs (syed / alisha / bisma / tahreem) |
 | [docs/integration-contract.md](./docs/integration-contract.md) | The attempt-event format, endpoints, tables — the contract between modules |
 | [docs/roadmap.md](./docs/roadmap.md) | 14-week phases, week-10 gate, MVP vs stretch |
+| [docs/deployment.md](./docs/deployment.md) | CI checks and Cloud Run / Cloud SQL deployment setup |
 
 ## Team
 
@@ -25,4 +26,4 @@ Software Engineering course project (team of four): a complete AI IELTS preparat
 
 ## Status
 
-Login, Reading, Listening, Speaking and the planner backend work together; Writing and the planner dashboard are not built yet. Setup: `backend/README.md` and `frontend/README.md`. Latest changes for every member: [docs/updates/](./docs/updates/).
+Login, Reading, Listening, Speaking, Writing and the planner dashboard are implemented. Writing includes Task 1 charts, Task 2 prompt generation, rubric scoring and feedback. CI runs on GitHub Actions; Cloud Run deployment is enabled after the repository's GCP configuration is added. Setup: `backend/README.md` and `frontend/README.md`. Latest changes for every member: [docs/updates/](./docs/updates/).
