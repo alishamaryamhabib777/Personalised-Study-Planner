@@ -1,6 +1,8 @@
 """Planner: fill the days before the exam with practice and spaced review."""
 
-from collections.abc import Iterator, Sequence
+from bisect import bisect_left, insort
+from collections import defaultdict
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from enum import StrEnum
@@ -98,6 +100,43 @@ def weakness_reason(weakness: Weakness) -> str:
     return text
 
 
+class TaskIndex:
+    """Active tasks looked up by day, sub-skill and skill.
+
+    The scheduler adds tasks day by day, so lookups must not rescan the whole
+    plan; otherwise a year-long plan takes minutes instead of seconds.
+    """
+
+    def __init__(self, tasks: Iterable[Task] = ()) -> None:
+        self.by_day: dict[date, list[Task]] = defaultdict(list)
+        self.by_skill: dict[str, list[Task]] = defaultdict(list)
+        self.sub_dates: dict[str, list[date]] = defaultdict(list)  # sorted
+        self.last_practised: dict[str, date] = {}  # not counting the starting test
+        self.reviews: dict[str, int] = defaultdict(int)
+        for task in sorted(tasks, key=lambda t: t.date):
+            self.add(task)
+
+    def add(self, task: Task) -> None:
+        if not task.is_active:
+            return
+        sub = task.sub_skill.id
+        self.by_day[task.date].append(task)
+        self.by_skill[task.skill].append(task)
+        insort(self.sub_dates[sub], task.date)
+        if task.task_type is not TaskType.DIAGNOSTIC:
+            self.last_practised[sub] = max(task.date, self.last_practised.get(sub, task.date))
+            self.reviews[sub] += task.task_type is TaskType.REVIEW
+
+    def count(self, sub: str, start: date, end: date) -> int:
+        """Active tasks of a sub-skill from start up to, not including, end."""
+        dates = self.sub_dates.get(sub, [])
+        return bisect_left(dates, end) - bisect_left(dates, start)
+
+    def has_before(self, sub: str, day: date) -> bool:
+        dates = self.sub_dates.get(sub, [])
+        return bool(dates) and dates[0] < day
+
+
 class Scheduler:
     """The scheduling rules for one student at one moment."""
 
@@ -135,35 +174,43 @@ class Scheduler:
             return int(self.goal.minutes_per_day * self.rules.final_load)
         return self.goal.minutes_per_day
 
-    def free_minutes(self, day: date, tasks: Sequence[Task]) -> int:
-        used = sum(t.minutes for t in tasks if t.date == day and t.is_active)
-        return self.capacity(day) - used
+    def free_minutes(self, day: date, tasks: Sequence[Task] | TaskIndex) -> int:
+        index = tasks if isinstance(tasks, TaskIndex) else TaskIndex(tasks)
+        return self.capacity(day) - sum(t.minutes for t in index.by_day.get(day, []))
+
+    def study_days_between(self, first: date, last: date, enough: int) -> int:
+        """Study days after first, up to and including last; stops counting at enough."""
+        count = 0
+        day = first
+        while day < last and count < enough:
+            day += timedelta(days=1)
+            count += self.is_study_day(day)
+        return count
 
     # --- rules about what may go on a day ---
 
-    def is_allowed(self, sub: SubSkill, day: date, tasks: Sequence[Task]) -> bool:
+    def is_allowed(self, sub: SubSkill, day: date, tasks: Sequence[Task] | TaskIndex) -> bool:
         """No new question types in the final days before the exam."""
         if not self.is_final_stretch(day) or sub.skill in CRITERION_SKILLS:
             return True
-        return sub.id in self.model.mastery or any(
-            t.sub_skill.id == sub.id and t.is_active and t.date < day for t in tasks
-        )
+        if sub.id in self.model.mastery:
+            return True
+        index = tasks if isinstance(tasks, TaskIndex) else TaskIndex(tasks)
+        return index.has_before(sub.id, day)
 
-    def task_allowed(self, task: Task, day: date, tasks: Sequence[Task]) -> bool:
+    def task_allowed(self, task: Task, day: date, tasks: Sequence[Task] | TaskIndex) -> bool:
         """The starting test may cover any question type, even in the final days."""
         return task.task_type is TaskType.DIAGNOSTIC or self.is_allowed(task.sub_skill, day, tasks)
 
-    def is_light_review_spaced(self, skill: str, day: date, tasks: Sequence[Task]) -> bool:
+    def is_light_review_spaced(
+        self, skill: str, day: date, tasks: Sequence[Task] | TaskIndex
+    ) -> bool:
         """Skills at target appear at most once every few study days."""
-        for task in tasks:
-            if task.skill != skill or not task.is_active:
-                continue
+        index = tasks if isinstance(tasks, TaskIndex) else TaskIndex(tasks)
+        enough = self.rules.light_review_every_study_days
+        for task in index.by_skill.get(skill, []):
             first, last = sorted((task.date, day))
-            between = sum(
-                self.is_study_day(first + timedelta(days=n))
-                for n in range(1, (last - first).days + 1)
-            )
-            if between < self.rules.light_review_every_study_days:
+            if self.study_days_between(first, last, enough) < enough:
                 return False
         return True
 
@@ -199,19 +246,19 @@ class Scheduler:
             settings=self.settings(sub, minutes),
         )
 
-    def _light_review(self, day: date, tasks: Sequence[Task]) -> Task | None:
+    def _light_review(self, day: date, index: TaskIndex) -> Task | None:
         """A short review for the skill at target that has waited longest."""
         choices = []
         for skill in self.model.skill_bands:
             if not is_at_target(self.model, self.goal, skill):
                 continue
-            if not self.is_light_review_spaced(skill, day, tasks):
+            if not self.is_light_review_spaced(skill, day, index):
                 continue
             subs = [
                 s for s in SUB_SKILLS.values() if s.skill == skill and s.id in self.model.mastery
             ]
             weakest = min(subs, key=lambda s: self.model.mastery[s.id])
-            seen = [t.date for t in tasks if t.skill == skill and t.is_active]
+            seen = [t.date for t in index.by_skill.get(skill, [])]
             choices.append((max(seen, default=date.min), skill, weakest))
         if not choices:
             return None
@@ -226,43 +273,35 @@ class Scheduler:
             settings=self.settings(sub, self.rules.review_minutes),
         )
 
-    def _spaced_review(self, day: date, tasks: Sequence[Task]) -> Task | None:
+    def _spaced_review(self, day: date, index: TaskIndex) -> Task | None:
         """A review of the weak sub-skill that is most overdue."""
         best: tuple[float, Weakness] | None = None
         for weakness in self.weaknesses:
-            own = [
-                t
-                for t in tasks
-                if t.sub_skill.id == weakness.sub_skill.id
-                and t.is_active
-                and t.task_type is not TaskType.DIAGNOSTIC
-            ]
-            if not own:
+            sub = weakness.sub_skill.id
+            last = index.last_practised.get(sub)
+            if last is None:
                 continue
-            reviews = sum(t.task_type is TaskType.REVIEW for t in own)
             gaps = self.rules.review_gaps_days
-            gap = gaps[min(reviews, len(gaps) - 1)]
-            overdue = (day - max(t.date for t in own)).days / gap
+            gap = gaps[min(index.reviews[sub], len(gaps) - 1)]
+            overdue = (day - last).days / gap
             if overdue >= 1 and (best is None or overdue > best[0]):
                 best = (overdue, weakness)
         if best is None:
             return None
         return self.weakness_task(best[1], day, TaskType.REVIEW, self.rules.review_minutes)
 
-    def _next_practice(self, day: date, tasks: Sequence[Task], minutes: int) -> Task | None:
+    def _next_practice(self, day: date, index: TaskIndex, minutes: int) -> Task | None:
         """The weakness with the best priority after allowing for recent practice."""
         window = day - timedelta(days=self.rules.balance_window_days)
-        today = [t for t in tasks if t.date == day and t.is_active]
+        today = index.by_day.get(day, [])
         best: tuple[float, Weakness] | None = None
         for weakness in self.weaknesses:
             sub = weakness.sub_skill
             if any(t.sub_skill.id == sub.id for t in today):
                 continue
-            if not self.is_allowed(sub, day, tasks):
+            if not self.is_allowed(sub, day, index):
                 continue
-            recent = sum(
-                t.sub_skill.id == sub.id and t.is_active and window <= t.date < day for t in tasks
-            )
+            recent = index.count(sub.id, window, day)
             same_skill = sum(t.skill == sub.skill for t in today)
             score = weakness.priority / (1 + recent) / (1 + same_skill)
             if best is None or score > best[0]:
@@ -275,37 +314,47 @@ class Scheduler:
     def fill(self, first_day: date, kept: Sequence[Task] = ()) -> list[Task]:
         """Return kept plus new tasks on every study day from first_day."""
         rules = self.rules
-        tasks = list(kept)
-        later = [t for t in tasks if t.date >= first_day]
-        tasks = [t for t in tasks if t.date < first_day]
+        later_by_day: dict[date, list[Task]] = defaultdict(list)
+        for task in kept:
+            if task.date >= first_day:
+                later_by_day[task.date].append(task)
+        tasks = [t for t in kept if t.date < first_day]
+        index = TaskIndex(tasks)
+
+        def add(task: Task) -> None:
+            tasks.append(task)
+            index.add(task)
+
         for number, day in enumerate(self.study_days(first_day)):
-            tasks += [
-                t
-                for t in later
-                if t.date == day
-                and (t.status is not Status.PENDING or self.task_allowed(t, day, tasks))
-            ]
-            free = self.free_minutes(day, tasks)
+            for task in later_by_day.pop(day, []):
+                if task.status is not Status.PENDING or self.task_allowed(task, day, index):
+                    add(task)
+            free = self.free_minutes(day, index)
 
             # On very short days a review would leave no time for practice, so
             # it only gets every third day.
             review_fits = free >= rules.review_minutes + rules.min_task_minutes
             review_turn = not self.weaknesses or number % 3 == 2
             if free >= rules.review_minutes and (review_fits or review_turn):
-                review = self._light_review(day, tasks) or self._spaced_review(day, tasks)
+                review = self._light_review(day, index) or self._spaced_review(day, index)
                 if review:
-                    tasks.append(review)
+                    add(review)
                     free -= review.minutes
 
             while free >= rules.min_task_minutes:
-                practice = self._next_practice(day, tasks, free)
+                practice = self._next_practice(day, index, free)
                 if practice is None:
                     break
-                tasks.append(practice)
+                add(practice)
                 free -= practice.minutes
 
-        placed = {t.id for t in tasks}
-        tasks += [t for t in later if t.id not in placed and t.status is not Status.PENDING]
+        # Finished tasks on days that are not planned (e.g. a new day off) are kept.
+        tasks += [
+            t
+            for day_tasks in later_by_day.values()
+            for t in day_tasks
+            if t.status is not Status.PENDING
+        ]
         return self._with_timed_mode(tasks, first_day)
 
     def _with_timed_mode(self, tasks: list[Task], first_day: date) -> list[Task]:

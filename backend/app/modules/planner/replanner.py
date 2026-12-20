@@ -14,6 +14,7 @@ from app.modules.planner.planner import (
     Scheduler,
     Status,
     Task,
+    TaskIndex,
     TaskType,
     new_task_id,
 )
@@ -143,16 +144,20 @@ def _move(scheduler: Scheduler, task: Task, plan: list[Task], today: date) -> li
     important tasks. If the missed task is itself the least important, it is
     not moved.
     """
-    days = [day for day in scheduler.study_days(today) if _can_hold(scheduler, task, day, plan)]
-    for day in days:
-        if scheduler.free_minutes(day, plan) >= task.minutes:
+    index = TaskIndex(plan)
+    first_suitable: date | None = None
+    for day in scheduler.study_days(today):
+        if not _can_hold(scheduler, task, day, index):
+            continue
+        if scheduler.free_minutes(day, index) >= task.minutes:
             return [*plan, _moved(task, day, task.minutes)]
-    if not days:
+        first_suitable = first_suitable or day
+    if first_suitable is None:
         return plan
 
-    day = days[0]
+    day = first_suitable
     minutes = min(task.minutes, scheduler.capacity(day))
-    free = scheduler.free_minutes(day, plan)
+    free = scheduler.free_minutes(day, index)
     dropped: set[str] = set()
     for other in sorted(plan, key=lambda t: t.priority):
         if free >= minutes or other.priority >= task.priority:
@@ -175,15 +180,13 @@ def _drop_new_types(scheduler: Scheduler, plan: list[Task], today: date) -> list
     return plan
 
 
-def _can_hold(scheduler: Scheduler, task: Task, day: date, plan: Sequence[Task]) -> bool:
+def _can_hold(scheduler: Scheduler, task: Task, day: date, index: TaskIndex) -> bool:
     if is_at_target(scheduler.model, scheduler.goal, task.skill):
         return task.task_type is TaskType.REVIEW and scheduler.is_light_review_spaced(
-            task.skill, day, plan
+            task.skill, day, index
         )
-    already_there = any(
-        t.date == day and t.is_active and t.sub_skill.id == task.sub_skill.id for t in plan
-    )
-    return not already_there and scheduler.task_allowed(task, day, plan)
+    already_there = any(t.sub_skill.id == task.sub_skill.id for t in index.by_day.get(day, []))
+    return not already_there and scheduler.task_allowed(task, day, index)
 
 
 def _moved(task: Task, day: date, minutes: int) -> Task:
