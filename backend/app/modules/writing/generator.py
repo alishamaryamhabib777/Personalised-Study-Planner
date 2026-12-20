@@ -1,9 +1,17 @@
 import base64
 import io
+import json
+import logging
 import random
+import re
 from typing import Any
 
+from app.llm import get_chat_model
+
+from .llm_utils import response_text
 from .schemas import GenerateRequest
+
+logger = logging.getLogger(__name__)
 
 TASK2_TOPICS = {
     "opinion": (
@@ -28,6 +36,49 @@ TASK2_TOPICS = {
         "and what effects might it have on face-to-face relationships?"
     ),
 }
+
+
+def generate_task2_prompt(settings: GenerateRequest) -> dict[str, str]:
+    """Generate an IELTS Task 2 question, with a bank prompt when no LLM is configured."""
+    essay_type = settings.essay_type
+    fallback = TASK2_TOPICS[essay_type]
+    llm = get_chat_model(temperature=0.7)
+    if llm is None:
+        return {
+            "essay_type": essay_type,
+            "prompt": fallback,
+            "topic": settings.topic or essay_type.replace("_", " "),
+        }
+
+    prompt = (
+        "Create one original IELTS Writing Task 2 essay question. "
+        f"Question type: {essay_type.replace('_', ' ')}. "
+        f"Topic preference: {settings.topic or 'choose a current general-interest topic'}. "
+        "Use natural IELTS exam wording and ask the candidate to do all parts required "
+        "by the question type. Return only JSON with keys 'prompt' and 'topic'."
+    )
+    try:
+        response = response_text(llm.invoke(prompt))
+        match = re.search(r"\{.*\}", re.sub(r"```(?:json)?", "", response), re.DOTALL)
+        data = json.loads(match.group(0)) if match else {}
+        generated = data.get("prompt")
+        topic = data.get("topic")
+        if not isinstance(generated, str) or not generated.strip():
+            raise ValueError("model response did not contain a prompt")
+        return {
+            "essay_type": essay_type,
+            "prompt": generated.strip(),
+            "topic": topic.strip()
+            if isinstance(topic, str) and topic.strip()
+            else (settings.topic or essay_type.replace("_", " ")),
+        }
+    except Exception:  # noqa: BLE001 - a prompt bank keeps practice available during LLM errors
+        logger.exception("Task 2 prompt generation failed; using the built-in prompt bank")
+        return {
+            "essay_type": essay_type,
+            "prompt": fallback,
+            "topic": settings.topic or essay_type.replace("_", " "),
+        }
 
 
 def _chart(base64_name: str) -> tuple[list[str], list[int]]:
@@ -105,12 +156,10 @@ def build_prompt(settings: GenerateRequest) -> dict[str, Any]:
             settings.topic,
             settings.seed,
         )
-    essay_type = settings.essay_type
+    generated = generate_task2_prompt(settings)
     return {
         "task": 2,
         "module_type": settings.module_type,
-        "essay_type": essay_type,
-        "prompt": TASK2_TOPICS[essay_type],
-        "topic": settings.topic or essay_type.replace("_", " "),
+        **generated,
         "answer_key": {},
     }
