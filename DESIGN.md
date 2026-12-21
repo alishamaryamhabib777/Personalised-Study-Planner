@@ -1,6 +1,6 @@
 ---
 name: Fenzo IELTS
-description: IELTS practice and an adaptive study plan, set like a games programme with one colour per skill.
+description: IELTS practice and an adaptive study plan; calm panels, one small colour mark per skill.
 colors:
   ink: "#0f2140"
   sky-ground: "#eef4fa"
@@ -30,22 +30,22 @@ colors:
 typography:
   display-number:
     fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "8.5rem"
-    fontWeight: 800
-    lineHeight: 0.82
-    letterSpacing: "-0.03em"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0em"
   headline:
     fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "2.4rem"
-    fontWeight: 800
-    lineHeight: 1.1
-    letterSpacing: "-0.015em"
-  title:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "1.2rem"
-    fontWeight: 800
+    fontSize: "2rem"
+    fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "1.1rem"
+    fontWeight: 700
+    lineHeight: 1.3
+    letterSpacing: "0em"
   body:
     fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "1rem"
@@ -62,7 +62,7 @@ rounded:
   field: "10px"
   panel: "16px"
   mark: "8px"
-  pill: "999px"
+  track: "999px"
 spacing:
   xs: "0.5rem"
   sm: "1rem"
@@ -72,13 +72,13 @@ components:
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.surface}"
-    rounded: "{rounded.pill}"
-    padding: "0.6rem 1.15rem"
+    rounded: "{rounded.field}"
+    padding: "0.6rem 1.1rem"
   button-secondary:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "0.6rem 1.15rem"
+    rounded: "{rounded.field}"
+    padding: "0.6rem 1.1rem"
   panel:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -93,10 +93,10 @@ components:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.surface}"
     height: "4rem"
-  skill-band-reading:
+  skill-mark-reading:
     backgroundColor: "{colors.reading}"
     textColor: "{colors.ink}"
-  skill-band-speaking:
+  skill-mark-speaking:
     backgroundColor: "{colors.speaking}"
     textColor: "{colors.surface}"
 ---
@@ -105,98 +105,93 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Games Programme"**
+**Creative North Star: "The Quiet Desk"**
 
-Fenzo treats the four IELTS skills like the disciplines of an athletics games: each owns one bright, flat colour, a pictogram and a name plate, and the student's bands read like results against a finish line. The shell is a deep ink bar with a four-colour strip under it; everything else sits on a pale sky ground (or deep navy at night) in rounded white panels.
+A calm study tool. A deep ink top bar, a pale sky ground (deep navy at night), and white rounded panels. Each of the four skills has one colour, but it appears only as a small mark: the icon tile, a task ring, a chart line, a lane fill. Pages share one rhythm: the same bar, the same heading position, the same panels; nothing under the bar changes colour from page to page.
 
-The world lends type, palette, density and one signature move. It never supplies the layout or the controls: navigation, buttons, selects and tables stay the standard web ones. Light and dark follow the device.
+Navigation, buttons, selects and tables are the standard web ones. Light and dark follow the device.
 
 **Key Characteristics:**
-- One flat colour per skill, used as a field or a mark, never as text.
-- Bands set huge in condensed, heavy numerals; hierarchy comes from size, not boxes.
+- One colour per skill, used only as a small mark, never as a page band or as text.
+- Plain, medium-weight type; numbers that matter are bold and tabular, not oversized.
+- Actions are buttons, not loose text links.
 - The results board: each skill's lane runs to its target line.
-- Task state as a mark: hollow ring to do, filled ring with a tick done, in the skill's colour.
 
 ## Colors
 
 ### Primary
-- **Ink** (`ink`): the shell bar, primary buttons, text and the target line on the results board. In dark mode text and primary buttons flip to `night-text` while the shell goes to `night-shell`.
+- **Ink** (`ink`): the top bar, primary buttons, text and the target line. In dark mode text and primary buttons flip to `night-text`, the bar to `night-shell`.
 
 ### Secondary
-- **The four skill colours** (`reading` green, `listening` sky, `writing` orange, `speaking` violet; brighter `night-*` versions after dark). Each carries its own "on" colour: ink on green, sky and orange; white on violet in light mode; deep navy on all four in dark mode. Every pair passes 4.5:1.
+- **The four skill colours** (`reading`, `listening`, `writing`, `speaking`, brighter `night-*` versions after dark), each with an "on" colour for icons drawn on it (ink, or white on violet in light mode). Every pair passes 4.5:1.
 
 ### Tertiary
-- **Link blue** (`link`, `night-link`): links, focus rings, the caret and native control accents. It is the only colour besides ink that marks interaction.
-- **Status** (`good`, `warn`, `danger`): band tiers, correct and wrong answers, usage meters. Always paired with words or an icon.
+- **Link blue** (`link`, `night-link`): links, focus rings, the caret and native control accents.
+- **Status** (`good`, `warn`, `danger`): band tiers, right and wrong answers, usage meters. Always with words or an icon.
 
 ### Neutral
-- **Sky ground** (`sky-ground`) under everything; **surface** white for panels; **sunken** for tracks, tags and instruction boxes; **muted** for secondary text (6.4:1 on the ground); **border** for rules and inputs.
+- **Sky ground**, **surface** white for panels, **sunken** for tracks, tags and instruction boxes, **muted** for secondary text, **border** for rules and inputs.
 
 ### Named Rules
-**The Colour Is A Field Rule.** A skill colour fills a whole region (the skill band, a home-page row, a lane, a mark), flat, never as a gradient, never as text colour.
+**The Small Mark Rule.** A skill colour appears only as a small mark (icon tile, ring, dot, line, lane fill). It never fills a page band or a whole card, and never colours text.
 
-**The Fixed Furniture Rule.** A skill always appears with the same colour, pictogram and name, in the nav, on the plan, in charts and on its own pages.
+**The Same Frame Rule.** Every page has the same bar and the same heading position; the current page is shown by a white underline only.
 
 ## Typography
 
-**Font:** Archivo, loaded with its width axis, with the system sans as fallback.
+**Font:** Archivo at normal width, with the system sans as fallback.
 
 ### Hierarchy
-- **Display number** (800, 65–68% width, 0.82 line height, up to 8.5rem): overall band on the plan, result bands, timers, lane results. Always tabular figures.
-- **Headline** (800, 90% width, fluid 1.75–2.4rem): page titles. The home page pushes it to 4rem.
-- **Title** (800, 90% width, 1.2rem): panel titles.
-- **Body** (400, 1rem, 1.55 line height, 72ch max): all reading text; Reading passages run at 1.05rem with 1.75 line height and 68ch.
-- **Label** (700, 0.9rem): field labels, tags, lane evidence lines (600, 0.85rem, muted).
-
-### Named Rules
-**The Scale Contrast Rule.** Numbers that matter (bands, time left) are set at display scale in the condensed width; the label beside them stays small and muted. No boxes around scores.
+- **Headline** (700, 1.6–2rem): page titles.
+- **Title** (700, 1.1rem): panel titles.
+- **Number** (700, 2rem, tabular): summary stats and result bands; lane results at 1.35rem.
+- **Body** (400, 1rem, 1.55, 72ch max); Reading passages 1.05rem with 1.75 line height.
+- **Label** (600–700, 0.85–0.9rem): field labels, tags, stat labels in muted.
 
 ## Layout
 
-Content sits in a 1160px column with 1.5rem side padding (1rem under 720px). Panels stack with 1.25–1.5rem gaps. The study plan opens in two columns, the band and results board left and Today right; under 900px it becomes one column with Today straight after the band. Reading and Listening use a two-column passage-and-questions view from 900px, with the passage sticky. Start forms and the goal form cap at 44rem.
+A 1100px column with 1.5rem side padding (1rem on phones). Panels stack with 1.25–1.5rem gaps. The study plan has a header row (title, "Change my goal" button), then two columns: summary and results board left, Today right; on narrow screens Today comes right after the summary. Reading and Listening show passage and questions side by side from 900px. Forms cap at 44rem.
 
 ## Elevation & Depth
 
-Light mode panels carry one soft shadow (a 1px contact shadow plus a 28px blur offset down); dark mode drops the shadow and uses a 1px border instead. Elevation is declared once per mode, never both. Tooltips carry a slightly stronger shadow.
+Light mode panels carry one soft shadow; dark mode uses a 1px border instead. Never both.
 
 ## Shapes
 
-Pills (999px) for buttons, tags and chips; 16px panels and home-page rows; 10px fields, answer boxes and instruction boxes; 8px skill marks; full circles for task marks and question numbers.
+10px for buttons, fields, options and answer boxes; 16px for panels; 8–10px for skill icon tiles; full rounding only for tags, chips and progress tracks.
 
 ## Components
 
 ### Buttons
-Pill-shaped, bold. Primary is ink (white text), and inverts in dark mode; secondary is a white pill with a 2px border that darkens on hover; ghost is link-blue text. Pressed buttons move down 1px. Disabled buttons drop to half opacity.
+Primary is ink with white text (inverted in dark mode); secondary is white with a 1px border that darkens on hover; ghost is link-blue text. All 10px radius, weight 600.
 
 ### Chips (if used)
-Plan chips are sunken pills with a dot in the skill's colour. Done chips strike through; missed chips go dashed with a hollow dot.
+Plan chips are sunken pills with a dot in the skill colour. Done chips strike through; missed chips are dashed.
 
 ### Cards / Containers
-Rounded white panels with the soft shadow; titles in the Title style. Never nested.
+White panels with the soft shadow; never nested.
 
 ### Inputs / Fields
-2px border fields on the surface colour; the border turns link blue on focus with a soft ring; red when invalid. Selects use a drawn chevron. Choice answers in Reading and Listening are bordered rows that take an ink border and sunken fill when chosen.
+1px border fields that turn link blue on focus with a soft ring, red when invalid. Selects use a drawn chevron. Answer choices are bordered rows that take an ink border when chosen. Expandable sections ("Show as a table") use a small bordered toggle, not a text link.
 
 ### Navigation
-The ink shell bar: the brand in wide heavy Archivo, then links in muted white. Skill links carry a dot in their colour; the current page takes a 3px underline in its skill colour (white for other pages). A four-colour strip runs under the bar on every page. Under 720px the nav scrolls sideways.
+The ink bar: brand, then muted white links; the current page is white with a 2px white underline. Under 720px it scrolls sideways.
 
 ### Results Board
-The signature component. One row per skill: mark, name and evidence line ("3 attempts, last on Tue 22 Dec"), a rounded track from band 3 to 9 filled in the skill colour, an ink target line, and the estimate in display numerals with "target 7.0" under it. Lanes run in from the left once on load (1.1s, exponential ease-out, staggered); reduced motion turns this off.
-
-### Skill Band
-On each skill page a full-width field in the skill colour sits under the shell, holding the inverted mark, the skill name and one line on what the page does.
+One row per skill: icon tile, name and evidence line ("1 attempt, last on Tue 22 Dec"), a track from band 3 to 9 filled in the skill colour, an ink target line, and the estimate with "target 7.0" under it. Lanes run in once on load; reduced motion turns this off.
 
 ## Do's and Don'ts
 
 ### Do:
-- Do give every new skill-related element the skill's colour, pictogram and name together.
-- Do set band scores as display numerals with a small muted label.
+- Do keep every page on the same frame: bar, heading, panels.
+- Do make every action a button.
 - Do pair every status colour with words or a drawn icon.
 - Do draw icons as SVG on a 24-unit grid with a 2-unit round stroke.
 
 ### Don't:
+- Don't put coloured bands under the bar or fill cards with skill colours.
+- Don't use oversized or condensed display numbers.
 - Don't use a skill colour for text or links.
-- Don't put a coloured stripe down one side of a box; use a tint and a full border.
-- Don't use gradients on the skill colours.
+- Don't put a coloured stripe down one side of a box.
 - Don't use emoji or text symbols as icons.
-- Don't add streaks, points or mascots; motivation comes from the bands and the plan.
+- Don't add streaks, points or mascots.

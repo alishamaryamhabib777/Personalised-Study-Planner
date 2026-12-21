@@ -38,12 +38,6 @@ export default function LoginPage() {
       <section className="login__brand">
         <span className="login__name">Fenzo IELTS</span>
         <p className="login__line">Reading, Listening, Writing and Speaking practice, with a study plan that changes after every attempt.</p>
-        <div className="login__strip" aria-hidden="true">
-          <span data-skill="reading" />
-          <span data-skill="listening" />
-          <span data-skill="writing" />
-          <span data-skill="speaking" />
-        </div>
       </section>
       <section className="login__form">
         <div className="login__box">
@@ -66,7 +60,7 @@ export default function LoginPage() {
               </p>
             ) : null}
             <div className="login__actions">
-              <Button type="submit" size="lg" loading={busy}>
+              <Button type="submit" loading={busy}>
                 {isNew ? "Create account" : "Log in"}
               </Button>
               <Button variant="ghost" onClick={() => setIsNew(!isNew)}>

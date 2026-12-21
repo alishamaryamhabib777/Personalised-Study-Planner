@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T19:06:08.854964+00:00",
+  "generatedAt": "2026-12-21T19:21:07.744434+00:00",
   "title": "Design System: Fenzo IELTS",
   "extensions": {
     "colorMeta": {
@@ -218,7 +218,7 @@
     "typographyMeta": {
       "display-number": {
         "displayName": "Display Number",
-        "purpose": "Bands, timers and lane results, condensed and tabular."
+        "purpose": "Summary stats and result bands, bold and tabular."
       },
       "headline": {
         "displayName": "Headline",
@@ -274,7 +274,7 @@
       "refersTo": "button-primary",
       "description": "Ink pill for the main action on a screen.",
       "html": "<button class=\"ds-btn-primary\">Start</button>",
-      "css": "font-family: Archivo, system-ui, sans-serif;.ds-btn-primary{background:#0f2140;color:#fff;border:2px solid transparent;border-radius:999px;padding:0.6rem 1.15rem;font-weight:700;cursor:pointer;transition:background-color 160ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-primary:hover{background:#213a63}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:3px solid #1a58c7;outline-offset:2px}"
+      "css": "font-family: Archivo, system-ui, sans-serif;.ds-btn-primary{background:#0f2140;color:#fff;border:2px solid transparent;border-radius:10px;padding:0.6rem 1.1rem;font-weight:600;cursor:pointer;transition:background-color 160ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-primary:hover{background:#213a63}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:3px solid #1a58c7;outline-offset:2px}"
     },
     {
       "name": "Secondary Button",
@@ -282,7 +282,7 @@
       "refersTo": "button-secondary",
       "description": "White pill with a border for secondary actions.",
       "html": "<button class=\"ds-btn-secondary\">Show in text</button>",
-      "css": ".ds-btn-secondary{background:#fff;color:#0f2140;border:2px solid #cfdbe9;border-radius:999px;padding:0.6rem 1.15rem;font-weight:700;cursor:pointer}.ds-btn-secondary:hover{border-color:#0f2140}.ds-btn-secondary:focus-visible{outline:3px solid #1a58c7;outline-offset:2px}"
+      "css": ".ds-btn-secondary{background:#fff;color:#0f2140;border:2px solid #cfdbe9;border-radius:10px;padding:0.6rem 1.1rem;font-weight:600;cursor:pointer}.ds-btn-secondary:hover{border-color:#0f2140}.ds-btn-secondary:focus-visible{outline:3px solid #1a58c7;outline-offset:2px}"
     },
     {
       "name": "Text Field",
@@ -290,14 +290,14 @@
       "refersTo": "input",
       "description": "Labelled field with a 2px border that turns link blue on focus.",
       "html": "<label class=\"ds-field\"><span>Topic</span><input class=\"ds-input\" placeholder=\"science\"></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:0.35rem;font-weight:700;font-size:0.9rem;color:#0f2140}.ds-input{font:inherit;font-weight:400;font-size:1rem;padding:0.6rem 0.8rem;border-radius:10px;border:2px solid #cfdbe9;background:#fff;color:#0f2140}.ds-input:focus{outline:none;border-color:#1a58c7;box-shadow:0 0 0 3px rgba(26,88,199,0.3)}"
+      "css": ".ds-field{display:flex;flex-direction:column;gap:0.35rem;font-weight:700;font-size:0.9rem;color:#0f2140}.ds-input{font:inherit;font-weight:400;font-size:1rem;padding:0.6rem 0.8rem;border-radius:10px;border:1px solid #cfdbe9;background:#fff;color:#0f2140}.ds-input:focus{outline:none;border-color:#1a58c7;box-shadow:0 0 0 3px rgba(26,88,199,0.3)}"
     },
     {
       "name": "Shell Navigation",
       "kind": "nav",
       "refersTo": "shell-bar",
-      "description": "Ink bar with skill dots, a skill-coloured current underline and the four-colour strip.",
-      "html": "<div class=\"ds-shell\"><nav class=\"ds-nav\"><b>Fenzo IELTS</b><a aria-current=\"page\">Study plan</a><a><i style=\"background:#1fa36b\"></i>Reading</a><a><i style=\"background:#2aa7e0\"></i>Listening</a></nav><div class=\"ds-strip\"><span style=\"background:#1fa36b\"></span><span style=\"background:#2aa7e0\"></span><span style=\"background:#f28c28\"></span><span style=\"background:#7b61d1\"></span></div></div>",
+      "description": "Ink bar; the current page gets a white underline.",
+      "html": "<div class=\"ds-shell\"><nav class=\"ds-nav\"><b>Fenzo IELTS</b><a aria-current=\"page\">Study plan</a><a>Reading</a><a>Listening</a></nav></div>",
       "css": ".ds-shell{background:#0f2140;color:#fff}.ds-nav{display:flex;align-items:center;gap:1.5rem;padding:0 1.5rem;height:4rem}.ds-nav b{font-weight:800;font-size:1.2rem}.ds-nav a{display:inline-flex;align-items:center;gap:0.45rem;color:#b9c8de;font-weight:600;cursor:pointer;height:100%;border-bottom:3px solid transparent}.ds-nav a:hover{color:#fff}.ds-nav a[aria-current]{color:#fff;border-bottom-color:#fff}.ds-nav i{width:0.55rem;height:0.55rem;border-radius:50%}.ds-strip{display:grid;grid-template-columns:repeat(4,1fr);height:6px}"
     },
     {
@@ -322,47 +322,43 @@
       "refersTo": null,
       "description": "One skill lane on the results board: estimate fill and target line.",
       "html": "<div class=\"ds-lane\"><strong>Reading</strong><div class=\"ds-track\"><span class=\"ds-fill\"></span><span class=\"ds-target\"></span></div><span class=\"ds-num\">6.5</span></div>",
-      "css": ".ds-lane{display:grid;grid-template-columns:8rem 1fr 4rem;gap:1rem;align-items:center;color:#0f2140}.ds-track{position:relative;height:1rem;border-radius:999px;background:#e3ebf4}.ds-fill{position:absolute;inset:0 auto 0 0;width:58%;border-radius:999px;background:#1fa36b}.ds-target{position:absolute;left:66%;top:-0.45rem;bottom:-0.45rem;width:4px;border-radius:2px;background:#0f2140}.ds-num{font-size:2.25rem;font-weight:800;font-stretch:65%;text-align:right}"
+      "css": ".ds-lane{display:grid;grid-template-columns:8rem 1fr 4rem;gap:1rem;align-items:center;color:#0f2140}.ds-track{position:relative;height:1rem;border-radius:999px;background:#e3ebf4}.ds-fill{position:absolute;inset:0 auto 0 0;width:58%;border-radius:999px;background:#1fa36b}.ds-target{position:absolute;left:66%;top:-0.45rem;bottom:-0.45rem;width:4px;border-radius:2px;background:#0f2140}.ds-num{font-size:1.35rem;font-weight:700;text-align:right}"
     }
   ],
   "narrative": {
-    "northStar": "The Games Programme",
-    "overview": "Fenzo treats the four IELTS skills like the disciplines of an athletics games: each owns one bright, flat colour, a pictogram and a name plate, and the student's bands read like results against a finish line. The shell is a deep ink bar with a four-colour strip under it; everything else sits on a pale sky ground (or deep navy at night) in rounded white panels.\n\nThe world lends type, palette, density and one signature move. It never supplies the layout or the controls: navigation, buttons, selects and tables stay the standard web ones. Light and dark follow the device.",
+    "northStar": "The Quiet Desk",
+    "overview": "A calm study tool. A deep ink top bar, a pale sky ground (deep navy at night), and white rounded panels. Each of the four skills has one colour, but it appears only as a small mark: the icon tile, a task ring, a chart line, a lane fill. Pages share one rhythm: the same bar, the same heading position, the same panels; nothing under the bar changes colour from page to page.\n\nNavigation, buttons, selects and tables are the standard web ones. Light and dark follow the device.",
     "keyCharacteristics": [
-      "One flat colour per skill, used as a field or a mark, never as text.",
-      "Bands set huge in condensed, heavy numerals; hierarchy comes from size, not boxes.",
-      "The results board: each skill's lane runs to its target line.",
-      "Task state as a mark: hollow ring to do, filled ring with a tick done, in the skill's colour."
+      "One colour per skill, used only as a small mark, never as a page band or as text.",
+      "Plain, medium-weight type; numbers that matter are bold and tabular, not oversized.",
+      "Actions are buttons, not loose text links.",
+      "The results board: each skill's lane runs to its target line."
     ],
     "rules": [
       {
-        "name": "The Colour Is A Field Rule",
-        "body": "A skill colour fills a whole region (the skill band, a home-page row, a lane, a mark), flat, never as a gradient, never as text colour.",
+        "name": "The Small Mark Rule",
+        "body": "A skill colour appears only as a small mark (icon tile, ring, dot, line, lane fill). It never fills a page band or a whole card, and never colours text.",
         "section": "colors"
       },
       {
-        "name": "The Fixed Furniture Rule",
-        "body": "A skill always appears with the same colour, pictogram and name, in the nav, on the plan, in charts and on its own pages.",
+        "name": "The Same Frame Rule",
+        "body": "Every page has the same bar and the same heading position; the current page is shown by a white underline only.",
         "section": "colors"
-      },
-      {
-        "name": "The Scale Contrast Rule",
-        "body": "Numbers that matter (bands, time left) are set at display scale in the condensed width; the label beside them stays small and muted. No boxes around scores.",
-        "section": "typography"
       }
     ],
     "dos": [
-      "Do give every new skill-related element the skill's colour, pictogram and name together.",
-      "Do set band scores as display numerals with a small muted label.",
+      "Do keep every page on the same frame: bar, heading, panels.",
+      "Do make every action a button.",
       "Do pair every status colour with words or a drawn icon.",
       "Do draw icons as SVG on a 24-unit grid with a 2-unit round stroke."
     ],
     "donts": [
+      "Don't put coloured bands under the bar or fill cards with skill colours.",
+      "Don't use oversized or condensed display numbers.",
       "Don't use a skill colour for text or links.",
-      "Don't put a coloured stripe down one side of a box; use a tint and a full border.",
-      "Don't use gradients on the skill colours.",
+      "Don't put a coloured stripe down one side of a box.",
       "Don't use emoji or text symbols as icons.",
-      "Don't add streaks, points or mascots; motivation comes from the bands and the plan."
+      "Don't add streaks, points or mascots."
     ]
   }
 }

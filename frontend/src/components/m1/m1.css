@@ -3,7 +3,7 @@
 .m1-page > h1 + p { color: var(--ui-muted); margin-top: -0.75rem; }
 .m1-passage { line-height: 1.75; font-size: 1.05rem; }
 .m1-passage p { margin: 0 0 1rem; max-width: 68ch; }
-.m1-passage p > strong:first-child { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; margin-right: 0.35rem; border-radius: 6px; background: var(--sk-reading); color: var(--sk-reading-on); font-size: 0.85rem; line-height: 1; }
+.m1-passage p > strong:first-child { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; margin-right: 0.35rem; border-radius: 6px; background: var(--ui-sunken); color: var(--ui-text); font-size: 0.85rem; line-height: 1; }
 .m1-passage mark { background: color-mix(in srgb, var(--sk-writing) 45%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
 @media (min-width: 900px) {
   .m1-columns { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
@@ -19,7 +19,7 @@
 .m1-number { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ui-text); color: var(--ui-bg); font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .m1-choices { border: 0; margin: 0; padding: 0; display: grid; gap: 0.4rem; min-width: 0; }
 .m1-choices legend { padding: 0; margin-bottom: 0.5rem; }
-.m1-choices label { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.45rem 0.7rem; border-radius: var(--ui-radius); border: 2px solid var(--ui-border); cursor: pointer; transition: border-color 160ms var(--ease-out); }
+.m1-choices label { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.45rem 0.7rem; border-radius: var(--ui-radius); border: 1px solid var(--ui-border); cursor: pointer; transition: border-color 160ms var(--ease-out); }
 .m1-choices label:hover { border-color: var(--ui-muted); }
 .m1-choices label:has(input:checked) { border-color: var(--ui-text); background: var(--ui-sunken); }
 .m1-choices input { margin: 0.25rem 0 0; }

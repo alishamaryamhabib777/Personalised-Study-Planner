@@ -3,19 +3,18 @@
 .pl-muted { color: var(--ui-muted); }
 .pl-error { color: var(--ui-danger); font-weight: 600; }
 
-/* Hero: the overall band at display scale, today beside it */
-.pl-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem 2.5rem; align-items: start; }
-.pl-hero__main { padding-top: 0.25rem; display: grid; gap: 1.5rem; }
-.pl-hero__main > * { margin: 0; }
-.pl-hero__none { font-size: 2rem; font-weight: 800; font-stretch: 80%; line-height: 1.1; padding-bottom: 0.25rem; }
-.pl-hero__bands { display: flex; align-items: flex-end; gap: 1.25rem; }
-.pl-hero__band { display: grid; gap: 0.5rem; }
-.pl-hero__num { font-size: clamp(5rem, 3.5rem + 6vw, 8.5rem); font-weight: 800; font-stretch: 65%; line-height: 0.82; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.pl-hero__band--target .pl-hero__num { font-size: clamp(3.25rem, 2.5rem + 3.5vw, 5.25rem); color: var(--ui-muted); }
-.pl-hero__label { font-size: 0.9rem; font-weight: 700; color: var(--ui-muted); }
-.pl-hero__arrow { width: 2.25rem; height: 2.25rem; color: var(--ui-muted); margin-bottom: 2.25rem; }
-.pl-hero__exam { font-size: 1.1rem; margin: 0; }
-.pl-today .ui-card__title { font-size: 1.35rem; }
+/* Header and summary */
+.pl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+.pl-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.pl-hero__main { display: grid; gap: 1.5rem; }
+.pl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.pl-stat { display: grid; gap: 0.25rem; align-content: start; }
+.pl-stat + .pl-stat { border-left: 1px solid var(--ui-border); padding-left: 1rem; }
+.pl-stat__label { font-size: 0.85rem; font-weight: 600; color: var(--ui-muted); }
+.pl-stat__value { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pl-stat__value--text { font-size: 1.25rem; line-height: 1.6; }
+.pl-stat__note { font-size: 0.85rem; color: var(--ui-muted); }
+.pl-today .ui-card__title { font-size: 1.1rem; }
 
 /* Today's tasks: a state mark in the skill colour, filled when done */
 .pl-tasks { list-style: none; margin: 0; padding: 0; }
@@ -26,9 +25,9 @@
 .pl-task--done .pl-task__mark { background: var(--sk); }
 .pl-task__mark svg { width: 0.9rem; height: 0.9rem; }
 .pl-task__head { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; justify-content: space-between; }
-.pl-task__title { font-weight: 700; font-size: 1.05rem; }
+.pl-task__title { font-weight: 600; }
 .pl-task--done .pl-task__title { color: var(--ui-muted); }
-.pl-task__reason { margin: 0; color: var(--ui-text); }
+.pl-task__reason { margin: 0; color: var(--ui-muted); font-size: 0.9rem; }
 .pl-task__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.25rem; }
 .pl-done { font-weight: 700; color: var(--ui-good); }
 .pl-tag { font-size: 0.8rem; font-weight: 600; color: var(--ui-muted); background: var(--ui-sunken); border-radius: 999px; padding: 0.15rem 0.65rem; white-space: nowrap; }
@@ -40,18 +39,18 @@
 /* Results board: one lane per skill, running to the target line */
 .pl-board .ui-card__title { margin-bottom: 0.25rem; }
 .pl-lanes { list-style: none; margin: 0; padding: 0; }
-.pl-lane { display: grid; grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) 5.5rem; gap: 1rem; align-items: center; padding: 0.7rem 0; }
+.pl-lane { display: grid; grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr) 4.5rem; gap: 1rem; align-items: center; padding: 0.7rem 0; }
 .pl-lane--scale { padding: 0 0 0.25rem; }
 .pl-board__scale { position: relative; height: 1.2rem; }
 .pl-board__scale span { position: absolute; transform: translateX(-50%); font-size: 0.8rem; font-weight: 600; color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 .pl-lane__name { display: flex; align-items: center; gap: 0.75rem; }
-.pl-lane__name strong { display: block; font-size: 1.05rem; }
+.pl-lane__name strong { display: block; font-weight: 600; }
 .pl-lane__evidence { display: block; font-size: 0.85rem; color: var(--ui-muted); }
 .pl-lane__track { position: relative; height: 1rem; border-radius: 999px; background: var(--ui-sunken); }
 .pl-lane__fill { position: absolute; inset: 0 auto 0 0; min-width: 1rem; border-radius: 999px; background: var(--sk); transform-origin: left center; animation: pl-lane-run 1100ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
 .pl-lane__target { position: absolute; top: -0.45rem; bottom: -0.45rem; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ui-text); }
 .pl-lane__result { display: grid; justify-items: end; gap: 0.1rem; }
-.pl-lane__num { font-size: 2.25rem; font-weight: 800; font-stretch: 65%; line-height: 1; font-variant-numeric: tabular-nums; }
+.pl-lane__num { font-size: 1.35rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pl-lane__of { font-size: 0.85rem; font-weight: 600; color: var(--ui-muted); white-space: nowrap; }
 @keyframes pl-lane-run { from { transform: scaleX(0); } }
 
@@ -89,13 +88,13 @@
 .pl-table th { font-size: 0.8rem; font-weight: 700; color: var(--ui-muted); }
 .pl-table th, .pl-table td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--ui-border); }
 .pl-chance { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
-.pl-chance__value { font-size: 4rem; }
+.pl-chance__value { font-size: 2rem; }
 
 /* Onboarding form */
 .pl-form fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
 .pl-form legend { font-size: 0.9rem; font-weight: 700; padding: 0; margin-bottom: 0.5rem; }
 .pl-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.pl-options label { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; padding: 0.45rem 0.9rem; border-radius: 999px; border: 2px solid var(--ui-border); background: var(--ui-surface); font-weight: 600; transition: border-color 160ms var(--ease-out); }
+.pl-options label { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; padding: 0.45rem 0.9rem; border-radius: var(--ui-radius); border: 1px solid var(--ui-border); background: var(--ui-surface); font-weight: 600; transition: border-color 160ms var(--ease-out); }
 .pl-options label:hover { border-color: var(--ui-muted); }
 .pl-options label:has(input:checked) { border-color: var(--ui-text); background: var(--ui-sunken); }
 .pl-options input { margin: 0; }
@@ -103,7 +102,7 @@
 
 @media (max-width: 900px) {
   .pl-hero { grid-template-columns: 1fr; }
-  /* On narrow screens today's tasks come straight after the band, before the board. */
+  /* On narrow screens today's tasks come straight after the summary, before the board. */
   .pl-hero__main { display: contents; }
   .pl-hero__main > .pl-board { order: 2; }
 }
@@ -112,5 +111,6 @@
   .pl-lane__track { grid-column: 1 / -1; grid-row: 2; }
   .pl-lane--scale { display: none; }
   .pl-day { grid-template-columns: 1fr; gap: 0.4rem; }
-  .pl-hero__bands { gap: 0.75rem; }
+  .pl-stats { grid-template-columns: 1fr 1fr; }
+  .pl-stat:nth-child(3) { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--ui-border); padding-top: 0.75rem; }
 }
