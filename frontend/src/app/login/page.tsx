@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button, Card, TextField } from "@/components/ui";
+import { Button, TextField } from "@/components/ui";
+import "./login.css";
 import { login, register } from "@/lib/auth";
 
 /** Only paths inside this site, so a link cannot send the student elsewhere after login. */
@@ -33,10 +34,20 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="ui-shell">
-      <div style={{ maxWidth: 420, margin: "0 auto", padding: "3rem 1.25rem" }}>
-        <h1>{isNew ? "Create your account" : "Log in"}</h1>
-        <Card>
+    <main className="login">
+      <section className="login__brand">
+        <span className="login__name">Fenzo IELTS</span>
+        <p className="login__line">Reading, Listening, Writing and Speaking practice, with a study plan that changes after every attempt.</p>
+        <div className="login__strip" aria-hidden="true">
+          <span data-skill="reading" />
+          <span data-skill="listening" />
+          <span data-skill="writing" />
+          <span data-skill="speaking" />
+        </div>
+      </section>
+      <section className="login__form">
+        <div className="login__box">
+          <h1>{isNew ? "Create your account" : "Log in"}</h1>
           <form onSubmit={submit}>
             {isNew ? <TextField label="Name" name="name" autoComplete="name" maxLength={120} required /> : null}
             <TextField label="Email" name="email" type="email" autoComplete="email" required />
@@ -54,15 +65,17 @@ export default function LoginPage() {
                 {error}
               </p>
             ) : null}
-            <Button type="submit" loading={busy}>
-              {isNew ? "Create account" : "Log in"}
-            </Button>{" "}
-            <Button variant="ghost" onClick={() => setIsNew(!isNew)}>
-              {isNew ? "I already have an account" : "Create an account"}
-            </Button>
+            <div className="login__actions">
+              <Button type="submit" size="lg" loading={busy}>
+                {isNew ? "Create account" : "Log in"}
+              </Button>
+              <Button variant="ghost" onClick={() => setIsNew(!isNew)}>
+                {isNew ? "I already have an account" : "Create an account"}
+              </Button>
+            </div>
           </form>
-        </Card>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }

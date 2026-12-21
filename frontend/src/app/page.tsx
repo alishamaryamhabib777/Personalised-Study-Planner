@@ -1,27 +1,32 @@
 import Link from "next/link";
-import { AppShell } from "@/components/layout/AppShell";
+import { AppShell, SKILL_PAGES } from "@/components/layout/AppShell";
+import { SkillIcon } from "@/components/ui";
 import "./home.css";
-
-const PRACTICE = [
-  { href: "/reading", label: "Reading", text: "Passages with five question types, marked instantly." },
-  { href: "/listening", label: "Listening", text: "Conversations and lectures with recorded voices." },
-  { href: "/writing", label: "Writing", text: "Task 1 charts and Task 2 essays, scored on four criteria." },
-  { href: "/speaking", label: "Speaking", text: "Parts 1 to 3 with spoken answers and a band estimate." },
-];
 
 export default function HomePage() {
   return (
     <AppShell currentPath="/">
-      <h1>IELTS practice</h1>
-      <p className="home-intro">
-        Follow your <Link href="/dashboard">study plan</Link>, or choose a skill to practise.
-      </p>
+      <div className="home-head">
+        <div>
+          <h1>IELTS practice</h1>
+          <p className="home-intro">Follow your study plan, or choose a skill to practise.</p>
+        </div>
+        <Link href="/dashboard" className="ui-btn ui-btn--primary ui-btn--lg">
+          Open my study plan
+        </Link>
+      </div>
       <ul className="home-skills">
-        {PRACTICE.map((p) => (
+        {SKILL_PAGES.map((p) => (
           <li key={p.href}>
-            <Link href={p.href} className="home-skill">
-              <strong>{p.label}</strong>
-              <span>{p.text}</span>
+            <Link href={p.href} className="home-skill" data-skill={p.skill}>
+              <span className="home-skill__icon">
+                <SkillIcon skill={p.skill} />
+              </span>
+              <span className="home-skill__name">{p.label}</span>
+              <span className="home-skill__text">{p.text}</span>
+              <svg className="home-skill__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Link>
           </li>
         ))}
