@@ -1,5 +1,6 @@
 "use client";
 
+import "./speaking.css";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { AudioRecorder, BandScore, Button, Card, CriteriaBreakdown, TextArea, Timer } from "@/components/ui";
@@ -143,17 +144,17 @@ function AnswerStep({ step, onAnswered }: { step: Step; onAnswered: (a: Answer) 
           </Button>
         </>
       )}
-      {error ? <p role="alert" style={{ color: "var(--ui-danger)" }}>{error}</p> : null}
+      {error ? <p role="alert" className="ui-alert">{error}</p> : null}
     </Card>
   );
 }
 
 function Results({ result }: { result: SubmitResult }) {
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div className="ui-stack">
       <Card title="Your Speaking band (estimate)">
         <BandScore band={result.band} label="Overall" />
-        <div style={{ marginTop: "1rem" }}>
+        <div className="ui-gap-top">
           <CriteriaBreakdown criteria={result.criteria} />
         </div>
       </Card>
@@ -168,7 +169,7 @@ function Results({ result }: { result: SubmitResult }) {
           <p>{result.model_answer}</p>
         </Card>
       ) : null}
-      <small>Sent to your study planner: {result.planner.status ?? "unknown"}</small>
+      <small className="ui-note">Sent to your study planner: {result.planner.status ?? "unknown"}</small>
     </div>
   );
 }
@@ -228,10 +229,10 @@ export function SpeakingExam() {
 
   if (!session) {
     return (
-      <Card title="IELTS Speaking simulator">
+      <Card title="IELTS Speaking simulator" className="ui-card--narrow">
         <p>Three parts: short questions, a cue card (1 minute to prepare, up to 2 minutes to speak), then a discussion. Allow your microphone when asked.</p>
         <Button onClick={start} loading={busy}>Start exam</Button>
-        {error ? <p role="alert" style={{ color: "var(--ui-danger)" }}>{error}</p> : null}
+        {error ? <p role="alert" className="ui-alert">{error}</p> : null}
       </Card>
     );
   }
@@ -243,8 +244,13 @@ export function SpeakingExam() {
   const step = steps[idx];
   const last = answers.at(-1);
   return (
-    <div>
-      <p><small>Question {idx + 1} of {steps.length}</small></p>
+    <div className="ui-stack">
+      <p className="sp-progress">
+        Question {idx + 1} of {steps.length}
+        <span className="sp-progress__bar" aria-hidden="true">
+          <span style={{ width: `${((idx + 1) / steps.length) * 100}%` }} />
+        </span>
+      </p>
       {step.part === 2 && !prepDone ? (
         <PrepView key={`prep-${idx}`} step={step} seconds={session.part2.prep_seconds} onDone={() => setPrepDone(true)} />
       ) : (
@@ -266,7 +272,7 @@ export function SpeakingExam() {
       ) : null}
       {error ? (
         <div role="alert">
-          <p style={{ color: "var(--ui-danger)" }}>{error}</p>
+          <p className="ui-alert">{error}</p>
           <Button onClick={() => void finish(answers)}>Try scoring again</Button>
         </div>
       ) : null}

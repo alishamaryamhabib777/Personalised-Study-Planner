@@ -1,7 +1,7 @@
 .usage { display: grid; gap: 1rem; }
 .usage > .ui-btn { justify-self: start; }
 .usage h1, .usage p { margin: 0; }
-.usage-left strong { font-size: 2rem; }
+.usage-left strong { font-size: 3rem; font-weight: 800; font-stretch: 68%; line-height: 1; font-variant-numeric: tabular-nums; margin-right: 0.25rem; }
 .usage-meter { --usage-fill: var(--ui-primary); height: 12px; margin: 0.6rem 0; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--usage-fill) 18%, var(--ui-bg)); }
 .usage-meter span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--usage-fill); }
 .usage-meter--low { --usage-fill: var(--ui-warn); }
@@ -10,3 +10,9 @@
 .usage-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .usage-status { font-weight: 600; }
 .usage .usage-note { margin-top: 0.6rem; color: var(--ui-muted); font-size: 0.9rem; }
+.usage-status { display: inline-flex; align-items: center; gap: 0.4rem; }
+.usage-icon { width: 1.1rem; height: 1.1rem; }
+.usage-status--ok .usage-icon { color: var(--ui-good); }
+.usage-status--low .usage-icon { color: var(--ui-warn); }
+.usage-status--stopped .usage-icon { color: var(--ui-danger); }
+.usage-status--off .usage-icon { color: var(--ui-muted); }

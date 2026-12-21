@@ -1,22 +1,34 @@
-.m1-columns { display: grid; gap: 1.25rem; align-items: start; }
-.m1-page .ui-card + .ui-card, .m1-page .ui-card + .ui-btn { margin-top: 1rem; }
-.m1-passage { line-height: 1.65; }
+.m1-columns { display: grid; gap: 1.5rem; align-items: start; }
+.m1-page .ui-card + .ui-card, .m1-page .ui-card + .ui-btn, .m1-page .ui-card + .ui-field__error { margin-top: 1.25rem; }
+.m1-page > h1 + p { color: var(--ui-muted); margin-top: -0.75rem; }
+.m1-passage { line-height: 1.75; font-size: 1.05rem; }
+.m1-passage p { margin: 0 0 1rem; max-width: 68ch; }
+.m1-passage p > strong:first-child { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; margin-right: 0.35rem; border-radius: 6px; background: var(--sk-reading); color: var(--sk-reading-on); font-size: 0.85rem; line-height: 1; }
+.m1-passage mark { background: color-mix(in srgb, var(--sk-writing) 45%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
 @media (min-width: 900px) {
-  .m1-columns { grid-template-columns: 1fr 1fr; }
-  .m1-passage { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+  .m1-columns { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .m1-passage { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; border-radius: var(--ui-radius-lg); }
 }
-.m1-instructions { margin: 1.25rem 0 0.5rem; }
-.m1-instructions p { margin: 0.25rem 0; color: var(--ui-muted); }
-.m1-question { display: flex; gap: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--ui-border); }
+.m1-instructions { margin: 1.5rem 0 0.25rem; padding: 0.75rem 1rem; border-radius: var(--ui-radius); background: var(--ui-sunken); }
+.m1-instructions:first-of-type { margin-top: 0; }
+.m1-instructions p { margin: 0.25rem 0 0; color: var(--ui-muted); }
+.m1-question { display: flex; gap: 0.9rem; padding: 0.9rem 0; border-top: 1px solid var(--ui-border); }
+.m1-instructions + .m1-question { border-top: 0; }
 .m1-question > :last-child { flex: 1; min-width: 0; }
-.m1-question select { width: 100%; margin-top: 0.3rem; }
-.m1-number { font-weight: 700; min-width: 1.5rem; }
-.m1-choices { border: 0; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
-.m1-choices legend { padding: 0; margin-bottom: 0.4rem; }
-.m1-gap { width: 11rem; max-width: 100%; }
-.m1-table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; }
-.m1-table th, .m1-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--ui-border); }
-.m1-answer { border-left: 3px solid var(--ui-border); padding: 0.25rem 0 0.75rem 0.75rem; margin-bottom: 0.75rem; }
+.m1-question select { width: 100%; margin-top: 0.4rem; }
+.m1-number { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--ui-text); color: var(--ui-bg); font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.m1-choices { border: 0; margin: 0; padding: 0; display: grid; gap: 0.4rem; min-width: 0; }
+.m1-choices legend { padding: 0; margin-bottom: 0.5rem; }
+.m1-choices label { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.45rem 0.7rem; border-radius: var(--ui-radius); border: 2px solid var(--ui-border); cursor: pointer; transition: border-color 160ms var(--ease-out); }
+.m1-choices label:hover { border-color: var(--ui-muted); }
+.m1-choices label:has(input:checked) { border-color: var(--ui-text); background: var(--ui-sunken); }
+.m1-choices input { margin: 0.25rem 0 0; }
+.m1-gap { width: 11rem; max-width: 100%; padding: 0.35rem 0.6rem; }
+.m1-table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+.m1-table th { font-size: 0.8rem; color: var(--ui-muted); }
+.m1-table th, .m1-table td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--ui-border); }
+.m1-answer { padding: 0.75rem 1rem; margin-bottom: 0.75rem; border-radius: var(--ui-radius); border: 1px solid var(--ui-border); }
 .m1-answer p { margin: 0.25rem 0; }
-.m1-answer--right { border-color: var(--ui-good); }
-.m1-answer--wrong { border-color: var(--ui-danger); }
+.m1-answer--right { background: color-mix(in srgb, var(--ui-good) 9%, transparent); border-color: color-mix(in srgb, var(--ui-good) 45%, transparent); }
+.m1-answer--wrong { background: color-mix(in srgb, var(--ui-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ui-danger) 40%, transparent); }
+.m1-answer .ui-btn { margin-top: 0.35rem; }

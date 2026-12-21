@@ -15,7 +15,7 @@ function ChartFallback({ content }: { content: WritingContent }) {
   if (!content.chart) return null;
   if (content.chart_image) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={content.chart_image} alt={content.chart.title} style={{ maxWidth: "100%" }} />;
+    return <img src={content.chart_image} alt={content.chart.title} className="ui-figure" />;
   }
   return (
     <Card title={content.chart.title}>
@@ -91,7 +91,7 @@ export function WritingPractice() {
 
   if (result) {
     return (
-      <div style={{ display: "grid", gap: "1rem" }}>
+      <div className="ui-stack">
         <Card title="Your Writing band (estimate)">
           <BandScore band={result.band} label="Overall" />
           <CriteriaBreakdown criteria={result.criteria} />
@@ -116,35 +116,39 @@ export function WritingPractice() {
           </Card>
         ) : null}
         {result.model_answer ? <Card title="Band 8 model response"><p>{result.model_answer}</p></Card> : null}
-        <small>Sent to your study planner: {result.planner.status ?? "unknown"}</small>
+        <small className="ui-note">Sent to your study planner: {result.planner.status ?? "unknown"}</small>
       </div>
     );
   }
 
   if (!content) {
     return (
-      <Card title="IELTS Writing practice">
+      <Card title="Choose a task" className="ui-card--narrow">
         <p>Generate an Academic Task 1 visual or a Task 2 essay prompt.</p>
-        <label>Task
-          <select value={task} onChange={(e) => setTask(Number(e.target.value) as 1 | 2)}>
-            <option value={1}>Task 1</option>
-            <option value={2}>Task 2</option>
-          </select>
-        </label>
-        <label>Module
-          <select value={moduleType} onChange={(e) => setModuleType(e.target.value as "academic" | "general_training")}>
-            <option value="academic">Academic</option>
-            <option value="general_training">General Training</option>
-          </select>
-        </label>
+        <div className="ui-row">
+          <label className="ui-field">
+            <span className="ui-field__label">Task</span>
+            <select className="ui-field__input" value={task} onChange={(e) => setTask(Number(e.target.value) as 1 | 2)}>
+              <option value={1}>Task 1</option>
+              <option value={2}>Task 2</option>
+            </select>
+          </label>
+          <label className="ui-field">
+            <span className="ui-field__label">Module</span>
+            <select className="ui-field__input" value={moduleType} onChange={(e) => setModuleType(e.target.value as "academic" | "general_training")}>
+              <option value="academic">Academic</option>
+              <option value="general_training">General Training</option>
+            </select>
+          </label>
+        </div>
         <Button onClick={start} loading={busy}>Generate prompt</Button>
-        {error ? <p role="alert" style={{ color: "var(--ui-danger)" }}>{error}</p> : null}
+        {error ? <p role="alert" className="ui-alert">{error}</p> : null}
       </Card>
     );
   }
 
   return (
-    <div style={{ display: "grid", gap: "1rem" }}>
+    <div className="ui-stack">
       <Card title={`Task ${content.task}`}>
         <p>{content.prompt}</p>
         <ChartFallback content={content} />
@@ -156,8 +160,8 @@ export function WritingPractice() {
         onChange={(e) => setEssay(e.target.value)}
         rows={16}
       />
-      <Button onClick={submit} disabled={essay.trim().length === 0} loading={busy}>Submit for band estimate</Button>
-      {error ? <p role="alert" style={{ color: "var(--ui-danger)" }}>{error}</p> : null}
+      <Button size="lg" className="ui-self-start" onClick={submit} disabled={essay.trim().length === 0} loading={busy}>Submit for band estimate</Button>
+      {error ? <p role="alert" className="ui-alert">{error}</p> : null}
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function StartForm({ title, types = [], sections, busy, onStart }: StartF
   }
 
   return (
-    <Card title={title}>
+    <Card title={title} className="ui-card--narrow">
       <form onSubmit={submit}>
         <TextField label="Topic" name="topic" placeholder="science" maxLength={80} hint="Leave empty for science" />
         {sections ? (
@@ -79,7 +79,7 @@ export function StartForm({ title, types = [], sections, busy, onStart }: StartF
           />
         ) : (
           <p>
-            <label>
+            <label className="ui-check">
               <input type="checkbox" name="timed" /> Exam timing (90 seconds per question)
             </label>
           </p>

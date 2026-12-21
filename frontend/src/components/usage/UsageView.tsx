@@ -37,15 +37,32 @@ const SERVICES: Record<keyof Usage["services"], ServiceText> = {
   },
 };
 
-function status(service: ServiceUsage, needed: number): { name: string; icon: string; label: string } {
-  if (!service.enabled) return { name: "off", icon: "○", label: "Turned off" };
-  if (service.limit - service.used < needed) return { name: "stopped", icon: "✕", label: "Stopped until the reset" };
-  if (service.used >= service.limit * LOW) return { name: "low", icon: "!", label: "Running low" };
-  return { name: "ok", icon: "✓", label: "Working" };
+type StatusName = "off" | "stopped" | "low" | "ok";
+
+const ICONS: Record<StatusName, string> = {
+  off: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z",
+  stopped: "M7 7l10 10M17 7L7 17",
+  low: "M12 5v9M12 18.5v.5",
+  ok: "M5 12.5l4.5 4.5L19 7.5",
+};
+
+function StatusIcon({ name }: { name: StatusName }) {
+  return (
+    <svg className="usage-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+function status(service: ServiceUsage, needed: number): { name: StatusName; label: string } {
+  if (!service.enabled) return { name: "off", label: "Turned off" };
+  if (service.limit - service.used < needed) return { name: "stopped", label: "Stopped until the reset" };
+  if (service.used >= service.limit * LOW) return { name: "low", label: "Running low" };
+  return { name: "ok", label: "Working" };
 }
 
 function Meter({ service, text }: { service: ServiceUsage; text: ServiceText }) {
-  const { name, icon, label } = status(service, text.needed);
+  const { name, label } = status(service, text.needed);
   const left = Math.max(service.limit - service.used, 0);
   const percent = Math.min((service.used / service.limit) * 100, 100);
   const summary = `${text.format(service.used)} of ${text.format(service.limit)} ${text.unit} used`;
@@ -69,8 +86,8 @@ function Meter({ service, text }: { service: ServiceUsage; text: ServiceText }) 
         <span>
           {summary} ({percent > 0 && percent < 1 ? "under 1" : Math.round(percent)}%)
         </span>
-        <span className="usage-status">
-          <span aria-hidden="true">{icon}</span> {label}
+        <span className={`usage-status usage-status--${name}`}>
+          <StatusIcon name={name} /> {label}
         </span>
       </div>
       <p className="usage-note">
