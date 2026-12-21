@@ -38,3 +38,8 @@ Thumbs.db
 # Scratch / extraction artifacts
 *.tmp
 scratch/
+
+# Impeccable working files (sketches, choice page, review screenshots)
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
