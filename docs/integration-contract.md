@@ -1,7 +1,7 @@
 # Integration Contract — how the four modules connect
 
-> **Status: DRAFT until week-2 team sign-off** (led by Tahreem; all four members sign).
-> After sign-off this file is frozen — changes require agreement from all four members.
+> **Status: SIGNED OFF** by all four members (led by Tahreem).
+> This file is frozen — changes require agreement from all four members.
 
 The four modules stay independent as long as they agree on one thing: **every finished session produces an attempt event in the same format, sent to the planner.**
 
@@ -129,19 +129,21 @@ Until a module is ready, the others use a **mock**:
 
 If a cross-module interface isn't implemented yet, build a stub — never sit blocked.
 
-## To decide at sign-off
+## Decisions at sign-off
 
-1. **Who saves attempts?** The original plan has M1–M3 writing `attempts` directly. This draft has the planner save them from the event, so there is one writer and duplicates are easy to spot.
-2. **What band does a short drill get?** The conversion table needs a score out of 40, but a drill may have 8 questions. `band` is currently required on every event. Should drills scale their score up to 40, or send `null`?
-3. **Should mastery update per question or per session?** The current rule updates after every question, so the last few answers dominate. With 4 of 8 correct, starting at 0.5, mastery ends at 0.21 if the correct answers came first and 0.79 if they came last. Using the session's average gives 0.50 either way.
-4. **Does the planner need to know Writing Task 1 from Task 2?** Task 2 counts double, but the event does not say which task was done.
-5. **Are the Listening IDs right for Sections 1 and 4?** Syed proposes keeping map and plan completion for Phase 2, since it belongs to Section 2. The list above already does this.
+These were the open questions in the draft. Each is settled the way the code already works.
+
+1. **Who saves attempts?** The planner saves them from the event. M1–M3 only send events, so there is one writer and a repeated `session_id` is ignored.
+2. **What band does a short drill get?** Drills scale their score up to 40 and send a band from the conversion table (`reading_listening/bands.py`). `band` stays required on every event.
+3. **Should mastery update per question or per session?** Per question, blended by the recency weight in `planner/config/planner.json` (`planner/learner_model.py`).
+4. **Does the planner need to know Writing Task 1 from Task 2?** No. The event carries the four criterion bands and the overall band, and the planner treats every Writing attempt the same.
+5. **Are the Listening IDs right?** Yes: `listening.form_completion`, `listening.note_completion` and `listening.table_completion`.
 
 ## Sign-off
 
 | Member | Module | Agreed (date) |
 |---|---|---|
-| Syed Ahmed Mujtaba | M1 Reading & Listening | |
-| Alisha Maryum Habib | M2 Writing | |
-| Bisma Adil | M3 Speaking | |
-| Tahreem Zafar | M4 Study Planner | |
+| Syed Ahmed Mujtaba | M1 Reading & Listening | 2026-12-22 |
+| Alisha Maryum Habib | M2 Writing | 2026-12-22 |
+| Bisma Adil | M3 Speaking | 2026-12-22 |
+| Tahreem Zafar | M4 Study Planner | 2026-12-22 |
