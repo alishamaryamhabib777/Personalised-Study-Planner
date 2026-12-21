@@ -89,7 +89,7 @@ export function OnboardingForm() {
           ? "Your plan will be rebuilt from tomorrow. Today's tasks stay as they are."
           : "Tell us your target and your time. Your plan starts with a short test of about 40 minutes."}
       </p>
-      <Card>
+      <Card className="ui-card--narrow">
         <form className="pl-form" onSubmit={submit}>
           <fieldset>
             <legend>Which test are you taking?</legend>

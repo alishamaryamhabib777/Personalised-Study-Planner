@@ -22,8 +22,8 @@ export function PredictionCard({ prediction, targetOverall, examDate }: Predicti
   return (
     <Card title="Chance of reaching your target">
       <div className="pl-chance">
-        <span className="pl-chance__value">{text.replace(/^about /, "")}</span>
-        <span className="pl-tag">{LABELS[prediction.label]}</span>
+        <span className="pl-chance__value ui-num">{text.replace(/^about /, "")}</span>
+        <span className={`pl-tag pl-tag--${prediction.label}`}>{LABELS[prediction.label]}</span>
       </div>
       <p>
         {text.charAt(0).toUpperCase() + text.slice(1)} chance of reaching{" "}

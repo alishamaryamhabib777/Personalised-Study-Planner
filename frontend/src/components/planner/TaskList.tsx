@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui";
-import { shortDate, startLink, type PlanTask } from "@/lib/plannerApi";
+import { SKILL_NAMES, shortDate, startLink, type PlanTask } from "@/lib/plannerApi";
 
 const TYPE_LABELS: Record<PlanTask["task_type"], string> = {
   diagnostic: "Starting test",
@@ -18,11 +18,18 @@ export function TaskList({ tasks }: { tasks: PlanTask[] }) {
       {tasks.map((task) => {
         const link = startLink(task);
         return (
-          <li key={task.id} className="pl-task">
+          <li key={task.id} className={`pl-task pl-task--${task.status}`} data-skill={task.skill}>
+            <span className="pl-task__mark" aria-hidden="true">
+              {task.status === "done" ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              ) : null}
+            </span>
             <div className="pl-task__head">
               <span className="pl-task__title">{task.title}</span>
               <span className="pl-tag">
-                {TYPE_LABELS[task.task_type]} · {task.minutes} min
+                {SKILL_NAMES[task.skill]} · {TYPE_LABELS[task.task_type]} · {task.minutes} min
                 {task.settings.timed ? " · timed" : ""}
               </span>
             </div>
@@ -33,7 +40,7 @@ export function TaskList({ tasks }: { tasks: PlanTask[] }) {
             </p>
             <div className="pl-task__actions">
               {task.status === "done" ? (
-                <span>Done ✓</span>
+                <span className="pl-done">Done</span>
               ) : link ? (
                 <a className="pl-link-btn ui-btn ui-btn--primary ui-btn--sm" href={link}>
                   Start

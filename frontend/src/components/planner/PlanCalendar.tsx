@@ -22,8 +22,10 @@ export function PlanCalendar({ plan }: { plan: Plan }) {
                 <span
                   key={t.id}
                   className={`pl-chip pl-chip--${t.status}`}
+                  data-skill={t.skill}
                   title={t.reason}
                 >
+                  <span className="pl-chip__dot" aria-hidden="true" />
                   {t.task_type === "diagnostic" ? `${SKILL_NAMES[t.skill]} test` : t.title}
                   {t.status === "done" ? " (done)" : t.status === "missed" ? " (missed)" : ""}
                 </span>

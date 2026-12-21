@@ -1,26 +1,30 @@
 "use client";
 
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
-import { shortDate, type TrajectoryPoint } from "@/lib/plannerApi";
+import { SkillMark } from "@/components/ui";
+import { shortDate, type Skill, type TrajectoryPoint } from "@/lib/plannerApi";
 
 const WIDTH = 320;
 const HEIGHT = 150;
 const PAD = { left: 26, right: 34, top: 12, bottom: 22 };
 
 interface BandChartProps {
+  skill: Skill;
   title: string;
   points: TrajectoryPoint[];
   target: number | null;
 }
 
 /** One skill's estimated band after each attempt, against the target line. */
-export function BandChart({ title, points, target }: BandChartProps) {
+export function BandChart({ skill, title, points, target }: BandChartProps) {
   const [active, setActive] = useState<number | null>(null);
 
   if (points.length === 0) {
     return (
-      <div className="pl-chart">
-        <h4>{title}</h4>
+      <div className="pl-chart" data-skill={skill}>
+        <h4>
+          <SkillMark skill={skill} /> {title}
+        </h4>
         <p className="pl-muted">No attempts yet.</p>
       </div>
     );
@@ -74,8 +78,10 @@ export function BandChart({ title, points, target }: BandChartProps) {
   const shown = active === null ? null : points[active];
 
   return (
-    <div className="pl-chart">
-      <h4>{title}</h4>
+    <div className="pl-chart" data-skill={skill}>
+      <h4>
+        <SkillMark skill={skill} /> {title}
+      </h4>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"

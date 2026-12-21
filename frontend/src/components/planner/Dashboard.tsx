@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BandScore, Card, CriteriaBreakdown } from "@/components/ui";
+import { Card, CriteriaBreakdown } from "@/components/ui";
 import {
   SKILLS,
   SKILL_NAMES,
@@ -16,6 +16,7 @@ import {
 import { BandChart } from "./BandChart";
 import { PlanCalendar } from "./PlanCalendar";
 import { PredictionCard } from "./PredictionCard";
+import { ResultsBoard } from "./ResultsBoard";
 import "./planner.css";
 import { TaskList } from "./TaskList";
 
@@ -56,21 +57,43 @@ export function Dashboard() {
 
   return (
     <div className="pl-page">
-      <h1>Your study plan</h1>
-      <div className="pl-summary">
-        {progress.overall !== null ? <BandScore band={progress.overall} label="Estimated overall" /> : null}
-        {progress.target_overall !== null ? (
-          <BandScore band={progress.target_overall} label="Target" />
-        ) : null}
-        <span>
-          Exam on <strong>{shortDate(plan.exam_date)}</strong>, in {daysLeft} day{daysLeft === 1 ? "" : "s"}.{" "}
-          <a href="/onboarding">Change my goal</a>
-        </span>
-      </div>
-
-      <Card title="Today">
-        <TaskList tasks={todayTasks} />
-      </Card>
+      <section className="pl-hero">
+        <div className="pl-hero__main">
+          <h1>Your study plan</h1>
+          <div className="pl-hero__bands">
+            <div className="pl-hero__band">
+              {progress.overall !== null ? (
+                <span className="pl-hero__num">{progress.overall.toFixed(1)}</span>
+              ) : (
+                <span className="pl-hero__none">Not yet known</span>
+              )}
+              <span className="pl-hero__label">Estimated overall</span>
+            </div>
+            {progress.target_overall !== null ? (
+              <>
+                <svg className="pl-hero__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 12h16M14 6l6 6-6 6" />
+                </svg>
+                <div className="pl-hero__band pl-hero__band--target">
+                  <span className="pl-hero__num">{progress.target_overall.toFixed(1)}</span>
+                  <span className="pl-hero__label">Target</span>
+                </div>
+              </>
+            ) : null}
+          </div>
+          <p className="pl-hero__exam">
+            Exam on <strong>{shortDate(plan.exam_date)}</strong>, in{" "}
+            <strong>
+              {daysLeft} day{daysLeft === 1 ? "" : "s"}
+            </strong>
+            . <a href="/onboarding">Change my goal</a>
+          </p>
+          <ResultsBoard progress={progress} />
+        </div>
+        <Card title="Today" className="pl-today">
+          <TaskList tasks={todayTasks} />
+        </Card>
+      </section>
 
       <PredictionCard
         prediction={progress.prediction}
@@ -87,6 +110,7 @@ export function Dashboard() {
           {SKILLS.map((skill) => (
             <BandChart
               key={skill}
+              skill={skill}
               title={SKILL_NAMES[skill]}
               points={progress.trajectory[skill]}
               target={progress.targets?.[skill] ?? null}
