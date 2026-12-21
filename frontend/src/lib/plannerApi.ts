@@ -99,10 +99,11 @@ export async function getProgress(): Promise<Progress> {
   return readJson<Progress>(await apiFetch("/api/progress"));
 }
 
-/** Skills whose practice pages exist. Writing joins when M2 is ready. */
+/** The practice page for each skill. */
 const PAGES: Partial<Record<Skill, string>> = {
   reading: "/reading",
   listening: "/listening",
+  writing: "/writing",
   speaking: "/speaking",
 };
 
