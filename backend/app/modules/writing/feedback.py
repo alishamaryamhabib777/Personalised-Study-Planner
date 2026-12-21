@@ -8,14 +8,8 @@ from .llm_utils import response_text
 
 def model_answer(prompt: str, task: int) -> str | None:
     llm = get_chat_model(temperature=0.7)
-    if llm is None:
-        target = 150 if task == 1 else 250
-        return (
-            f"This is a Band 8-style response outline (at least {target} words). "
-            "Present a clear position or overview, develop each main point with relevant examples, "
-            "organise paragraphs with explicit linking, use precise and flexible vocabulary, "
-            "and vary simple and complex grammatical structures."
-        )
+    if llm is None:  # no example to show: general advice is not a model answer
+        return None
     response = (
         "Write a rewritten Band 8 IELTS Writing response for this prompt. "
         "Use formal English, clear paragraphing, precise evidence or examples, "
