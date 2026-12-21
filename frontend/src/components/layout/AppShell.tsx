@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SkillId } from "@/components/ui";
+import { AccountMenu } from "./AccountMenu";
 
 export interface NavItem {
   href: string;
@@ -46,6 +47,7 @@ export function AppShell({ children, nav = DEFAULT_NAV, currentPath }: AppShellP
               </Link>
             ))}
           </nav>
+          <AccountMenu />
         </div>
       </header>
       <main className="ui-shell__main">{children}</main>

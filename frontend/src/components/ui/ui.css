@@ -204,11 +204,17 @@ textarea.ui-field__input { resize: vertical; line-height: 1.6; }
 .ui-shell__nav a { display: inline-flex; align-items: center; padding: 0.45rem 0.8rem; border-radius: var(--ui-radius); border: 2px solid transparent; color: var(--shell-muted); text-decoration: none; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.05em; text-transform: uppercase; transition: background-color 120ms var(--ease-out); }
 .ui-shell__nav a:hover { background: var(--ui-sunken); text-decoration: none; }
 .ui-shell__nav a[aria-current="page"] { color: var(--ui-link); background: var(--ui-link-soft); border-color: var(--ui-link-edge); }
+.ui-account { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+.ui-account__name { font-weight: 800; color: var(--shell-text); white-space: nowrap; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+.ui-account__login, .ui-account__logout { display: inline-flex; align-items: center; padding: 0.45rem 0.9rem; border-radius: var(--ui-radius); border: 2px solid var(--ui-border); box-shadow: 0 3px 0 var(--ui-border); background: var(--ui-surface, transparent); color: var(--ui-link); font: inherit; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.ui-account__login:hover, .ui-account__logout:hover { background: var(--ui-sunken); text-decoration: none; }
+.ui-account__login:active, .ui-account__logout:active { transform: translateY(3px); box-shadow: none; }
 .ui-shell__main { max-width: 1100px; margin: 0 auto; padding: 2.25rem 1.5rem 4rem; }
 
 @media (max-width: 720px) {
   .ui-shell__bar { gap: 0.5rem; padding: 0.6rem 1rem; }
-  .ui-shell__nav { width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .ui-shell__nav { order: 2; width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .ui-account { order: 1; }
   .ui-shell__nav a { white-space: nowrap; }
   .ui-shell__main { padding: 1.5rem 1rem 3rem; }
     .ui-card { padding: 1.1rem 1.1rem; }
