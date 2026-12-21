@@ -21,11 +21,12 @@ def _round_half(x: float) -> float:
 def get_llm() -> Any | None:
     provider = os.getenv("LLM_PROVIDER", "").lower()
     model = os.getenv("LLM_MODEL", "")
+    api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
     try:
-        if provider == "google" and os.getenv("GOOGLE_API_KEY") and model:
+        if provider in {"google", "gemini"} and api_key and model:
             from langchain_google_genai import ChatGoogleGenerativeAI
 
-            return ChatGoogleGenerativeAI(model=model, temperature=0)
+            return ChatGoogleGenerativeAI(model=model, temperature=0, google_api_key=api_key)
         if provider == "openai" and os.getenv("OPENAI_API_KEY"):
             from langchain_openai import ChatOpenAI
 

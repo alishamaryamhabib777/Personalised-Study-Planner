@@ -1,0 +1,156 @@
+name: CI and Cloud Run deployment
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      API_URL: http://127.0.0.1:5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  deploy:
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      AR_REPOSITORY: ${{ vars.GCP_ARTIFACT_REPOSITORY }}
+      CLOUD_SQL_INSTANCE: ${{ vars.CLOUD_SQL_INSTANCE }}
+      API_SERVICE: ${{ vars.CLOUD_RUN_API_SERVICE }}
+      WEB_SERVICE: ${{ vars.CLOUD_RUN_WEB_SERVICE }}
+      MIGRATION_JOB: ${{ vars.CLOUD_RUN_MIGRATION_JOB }}
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      DATABASE_SECRET: ${{ vars.DATABASE_SECRET_NAME }}
+      FLASK_SECRET: ${{ vars.FLASK_SECRET_NAME }}
+      JWT_SECRET: ${{ vars.JWT_SECRET_NAME }}
+      GEMINI_SECRET: ${{ vars.GEMINI_SECRET_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Build and push backend image
+        id: backend-image
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${REGION:?Set the GCP_REGION repository variable}"
+          : "${AR_REPOSITORY:?Set the GCP_ARTIFACT_REPOSITORY repository variable}"
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPOSITORY}/ielts-api:${GITHUB_SHA}"
+          gcloud artifacts repositories describe "${AR_REPOSITORY}" --location="${REGION}" >/dev/null 2>&1 \
+            || gcloud artifacts repositories create "${AR_REPOSITORY}" --repository-format=docker --location="${REGION}"
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build --file backend/Dockerfile --tag "${IMAGE}" backend
+          docker push "${IMAGE}"
+          echo "image=${IMAGE}" >> "${GITHUB_OUTPUT}"
+      - name: Run database migrations
+        shell: bash
+        env:
+          IMAGE: ${{ steps.backend-image.outputs.image }}
+          DATABASE_SECRET: ${{ vars.DATABASE_SECRET_NAME || 'database-url' }}
+          FLASK_SECRET: ${{ vars.FLASK_SECRET_NAME || 'flask-secret-key' }}
+          JWT_SECRET: ${{ vars.JWT_SECRET_NAME || 'jwt-secret-key' }}
+        run: |
+          set -euo pipefail
+          : "${CLOUD_SQL_INSTANCE:?Set CLOUD_SQL_INSTANCE to project:region:instance}"
+          MIGRATION_JOB="${MIGRATION_JOB:-ielts-db-migrate}"
+          gcloud run jobs deploy "${MIGRATION_JOB}" \
+            --image="${IMAGE}" \
+            --region="${REGION}" \
+            --command=flask \
+            --args=--app,run.py,db,upgrade \
+            --add-cloudsql-instances="${CLOUD_SQL_INSTANCE}" \
+            --set-env-vars=FLASK_CONFIG=prod \
+            --set-secrets="DATABASE_URL=${DATABASE_SECRET}:latest,SECRET_KEY=${FLASK_SECRET}:latest,JWT_SECRET_KEY=${JWT_SECRET}:latest" \
+            --task-timeout=900 \
+            --max-retries=0
+          gcloud run jobs execute "${MIGRATION_JOB}" --region="${REGION}" --wait
+      - name: Deploy API
+        id: deploy-api
+        shell: bash
+        env:
+          IMAGE: ${{ steps.backend-image.outputs.image }}
+          DATABASE_SECRET: ${{ vars.DATABASE_SECRET_NAME || 'database-url' }}
+          FLASK_SECRET: ${{ vars.FLASK_SECRET_NAME || 'flask-secret-key' }}
+          JWT_SECRET: ${{ vars.JWT_SECRET_NAME || 'jwt-secret-key' }}
+          GEMINI_SECRET: ${{ vars.GEMINI_SECRET_NAME || 'gemini-api-key' }}
+        run: |
+          set -euo pipefail
+          : "${CLOUD_SQL_INSTANCE:?Set CLOUD_SQL_INSTANCE to project:region:instance}"
+          LLM_PROVIDER="${LLM_PROVIDER:-google}"
+          LLM_MODEL="${LLM_MODEL:-gemini-2.0-flash}"
+          API_SERVICE="${API_SERVICE:-ielts-api}"
+          gcloud run deploy "${API_SERVICE}" \
+            --image="${IMAGE}" \
+            --region="${REGION}" \
+            --platform=managed \
+            --allow-unauthenticated \
+            --port=8080 \
+            --timeout=900 \
+            --add-cloudsql-instances="${CLOUD_SQL_INSTANCE}" \
+            --set-env-vars="FLASK_CONFIG=prod,LLM_PROVIDER=${LLM_PROVIDER},LLM_MODEL=${LLM_MODEL}" \
+            --set-secrets="DATABASE_URL=${DATABASE_SECRET}:latest,SECRET_KEY=${FLASK_SECRET}:latest,JWT_SECRET_KEY=${JWT_SECRET}:latest,GOOGLE_API_KEY=${GEMINI_SECRET}:latest"
+          API_URL="$(gcloud run services describe "${API_SERVICE}" --region="${REGION}" --format='value(status.url)')"
+          echo "api_url=${API_URL}" >> "${GITHUB_OUTPUT}"
+      - name: Build and deploy frontend
+        shell: bash
+        env:
+          API_URL: ${{ steps.deploy-api.outputs.api_url }}
+        run: |
+          set -euo pipefail
+          WEB_SERVICE="${WEB_SERVICE:-ielts-web}"
+          IMAGE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPOSITORY}/ielts-web:${GITHUB_SHA}"
+          docker build \
+            --file frontend/Dockerfile \
+            --build-arg "API_URL=${API_URL}" \
+            --tag "${IMAGE}" \
+            frontend
+          docker push "${IMAGE}"
+          gcloud run deploy "${WEB_SERVICE}" \
+            --image="${IMAGE}" \
+            --region="${REGION}" \
+            --platform=managed \
+            --allow-unauthenticated \
+            --port=8080 \
+            --set-env-vars="API_URL=${API_URL}"

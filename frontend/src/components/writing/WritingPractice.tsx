@@ -1,0 +1,163 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { BandScore, Button, Card, CriteriaBreakdown, TextArea } from "@/components/ui";
+import {
+  generateWriting,
+  openWriting,
+  submitWriting,
+  type WritingContent,
+  type WritingResult,
+} from "@/lib/writingApi";
+
+function ChartFallback({ content }: { content: WritingContent }) {
+  if (!content.chart) return null;
+  if (content.chart_image) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={content.chart_image} alt={content.chart.title} style={{ maxWidth: "100%" }} />;
+  }
+  return (
+    <Card title={content.chart.title}>
+      {content.chart.series.map((series) => (
+        <p key={series.name}><strong>{series.name}: </strong>{content.chart?.labels.map((label, i) => `${label} ${series.values[i]}%`).join(", ")}</p>
+      ))}
+    </Card>
+  );
+}
+
+export function WritingPractice() {
+  const params = useSearchParams();
+  const contentId = params.get("content");
+  const taskId = params.get("task");
+  const [content, setContent] = useState<WritingContent | null>(null);
+  const [task, setTask] = useState<1 | 2>(2);
+  const [moduleType, setModuleType] = useState<"academic" | "general_training">("academic");
+  const [essay, setEssay] = useState("");
+  const [previousEssay, setPreviousEssay] = useState("");
+  const [previousCriteria, setPreviousCriteria] = useState<Record<string, number> | null>(null);
+  const [result, setResult] = useState<WritingResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!contentId) return;
+    setBusy(true);
+    openWriting(contentId)
+      .then(setContent)
+      .catch((e) => setError(e instanceof Error ? e.message : "Could not open prompt"))
+      .finally(() => setBusy(false));
+  }, [contentId]);
+
+  async function start() {
+    setBusy(true);
+    setError("");
+    try {
+      setContent(await generateWriting({
+        task,
+        module_type: moduleType,
+        planned_task_id: taskId,
+      }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not generate prompt");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submit() {
+    if (!content) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await submitWriting({
+        content_id: content.content_id,
+        session_id: content.session_id,
+        module_type: content.module_type,
+        planned_task_id: taskId ?? content.planned_task_id,
+        essay,
+        previous_essay: previousEssay || null,
+        previous_criteria: previousCriteria,
+      });
+      setPreviousEssay(essay);
+      setPreviousCriteria(next.criteria);
+      setResult(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not score essay");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (result) {
+    return (
+      <div style={{ display: "grid", gap: "1rem" }}>
+        <Card title="Your Writing band (estimate)">
+          <BandScore band={result.band} label="Overall" />
+          <CriteriaBreakdown criteria={result.criteria} />
+        </Card>
+        {result.under_word_limit ? (
+          <Card title="Word limit warning">
+            <p>You wrote {result.word_count} words. The minimum is {result.minimum_words} words.</p>
+          </Card>
+        ) : null}
+        <Card title="Sentence-level feedback">
+          {result.sentence_feedback.length ? (
+            <ul>{result.sentence_feedback.map((item) => <li key={`${item.sentence}-${item.category}`}><strong>Sentence {item.sentence} ({item.category}):</strong> {item.comment}</li>)}</ul>
+          ) : <p>No specific sentence issues were detected.</p>}
+          {result.repeated_words.length ? <p><strong>Repeated words:</strong> {result.repeated_words.join(", ")}</p> : null}
+        </Card>
+        {result.revision_diff ? (
+          <Card title="Revision tracker">
+            <p>Added words: {result.revision_diff.added_words}; removed words: {result.revision_diff.removed_words}</p>
+            {Object.entries(result.revision_diff.criterion_changes).map(([key, change]) => (
+              <p key={key}>{key.toUpperCase()}: {change > 0 ? "+" : ""}{change}</p>
+            ))}
+          </Card>
+        ) : null}
+        {result.model_answer ? <Card title="Band 8 model response"><p>{result.model_answer}</p></Card> : null}
+        <small>Sent to your study planner: {result.planner.status ?? "unknown"}</small>
+      </div>
+    );
+  }
+
+  if (!content) {
+    return (
+      <Card title="IELTS Writing practice">
+        <p>Generate an Academic Task 1 visual or a Task 2 essay prompt.</p>
+        <label>Task
+          <select value={task} onChange={(e) => setTask(Number(e.target.value) as 1 | 2)}>
+            <option value={1}>Task 1</option>
+            <option value={2}>Task 2</option>
+          </select>
+        </label>
+        <label>Module
+          <select value={moduleType} onChange={(e) => setModuleType(e.target.value as "academic" | "general_training")}>
+            <option value="academic">Academic</option>
+            <option value="general_training">General Training</option>
+          </select>
+        </label>
+        <Button onClick={start} loading={busy}>Generate prompt</Button>
+        {error ? <p role="alert" style={{ color: "var(--ui-danger)" }}>{error}</p> : null}
+      </Card>
+    );
+  }
+
+  return (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <Card title={`Task ${content.task}`}>
+        <p>{content.prompt}</p>
+        <ChartFallback content={content} />
+      </Card>
+      <TextArea
+        label={`Your Task ${content.task} essay`}
+        hint={`Minimum ${content.task === 1 ? 150 : 250} words`}
+        value={essay}
+        onChange={(e) => setEssay(e.target.value)}
+        rows={16}
+      />
+      <Button onClick={submit} disabled={essay.trim().length === 0} loading={busy}>Submit for band estimate</Button>
+      {error ? <p role="alert" style={{ color: "var(--ui-danger)" }}>{error}</p> : null}
+    </div>
+  );
+}
