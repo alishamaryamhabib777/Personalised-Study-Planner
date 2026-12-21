@@ -1,0 +1,7 @@
+.home-intro { color: var(--ui-muted); margin: 0 0 1.25rem; }
+.home-skills { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.home-skill { display: flex; flex-direction: column; gap: 0.35rem; height: 100%; box-sizing: border-box; padding: 1rem 1.25rem; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-surface); color: var(--ui-text); text-decoration: none; transition: border-color 150ms ease; }
+.home-skill strong { color: var(--ui-primary); font-size: 1.1rem; }
+.home-skill span { color: var(--ui-muted); font-size: 0.92rem; }
+.home-skill:hover { border-color: var(--ui-primary); }
+.home-skill:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
