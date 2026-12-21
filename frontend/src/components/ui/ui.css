@@ -1,4 +1,5 @@
 :root {
+  --ui-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --ui-bg: #ffffff;
   --ui-surface: #f6f7f9;
   --ui-text: #1b1f24;
@@ -22,6 +23,9 @@
     --ui-primary-text: #0b1020;
   }
 }
+body { font-family: var(--ui-font); line-height: 1.5; background: var(--ui-bg); color: var(--ui-text); -webkit-font-smoothing: antialiased; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: 0.5rem 0 1rem; }
+a { color: var(--ui-primary); text-underline-offset: 2px; }
 .ui-btn { font: inherit; cursor: pointer; border-radius: var(--ui-radius); border: 1px solid transparent; padding: 0.55rem 1rem; }
 .ui-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-btn--sm { padding: 0.3rem 0.65rem; font-size: 0.85rem; }
