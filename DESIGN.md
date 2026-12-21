@@ -1,197 +1,186 @@
 ---
 name: Fenzo IELTS
-description: IELTS practice and an adaptive study plan; calm panels, one small colour mark per skill.
+description: IELTS practice and an adaptive study plan in a playful, chunky style.
 colors:
-  ink: "#0f2140"
-  sky-ground: "#eef4fa"
-  surface: "#ffffff"
-  sunken: "#e3ebf4"
-  muted: "#46597a"
-  border: "#cfdbe9"
-  link: "#1a58c7"
-  reading: "#1fa36b"
-  listening: "#2aa7e0"
-  writing: "#f28c28"
-  speaking: "#7b61d1"
-  good: "#13804c"
-  warn: "#a65f00"
-  danger: "#b93226"
-  night-ground: "#0b1628"
-  night-surface: "#13233d"
-  night-text: "#e8eef7"
-  night-muted: "#a3b3ca"
-  night-border: "#263b5e"
-  night-shell: "#071022"
-  night-link: "#8cb6ff"
-  night-reading: "#34c486"
-  night-listening: "#45b9ee"
-  night-writing: "#f59a3d"
-  night-speaking: "#9a85e6"
+  primary: "#268510"
+  primary-edge: "#1a5f0a"
+  link: "#0f76c0"
+  link-soft: "#e4f3fd"
+  link-edge: "#8ccbf3"
+  ground: "#ffffff"
+  sunken: "#f1f4f5"
+  text: "#2b3035"
+  muted: "#687278"
+  border: "#e2e6e8"
+  reading: "#3fa51b"
+  listening: "#1a9ad6"
+  writing: "#f39200"
+  speaking: "#a35fe6"
+  danger: "#c62f2f"
+  warn: "#b26a00"
+  night-ground: "#111c21"
+  night-surface: "#17242a"
+  night-text: "#eef2f3"
+  night-border: "#2e424a"
+  night-primary: "#63c934"
+  night-link: "#6cc4ff"
 typography:
-  display-number:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "0em"
   headline:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 700
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "2.2rem"
+    fontWeight: 900
     lineHeight: 1.2
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "1.1rem"
-    fontWeight: 700
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "1.2rem"
+    fontWeight: 800
     lineHeight: 1.3
     letterSpacing: "0em"
+  number:
+    fontFamily: "Nunito, system-ui, sans-serif"
+    fontSize: "2.1rem"
+    fontWeight: 900
+    lineHeight: 1.1
+    letterSpacing: "0em"
   body:
-    fontFamily: "Archivo, system-ui, sans-serif"
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "0em"
-  label:
-    fontFamily: "Archivo, system-ui, sans-serif"
+  button-label:
+    fontFamily: "Nunito, system-ui, sans-serif"
     fontSize: "0.9rem"
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "0em"
+    fontWeight: 800
+    lineHeight: 1.2
+    letterSpacing: "0.04em"
 rounded:
-  field: "10px"
+  control: "12px"
   panel: "16px"
-  mark: "8px"
+  tile: "14px"
   track: "999px"
 spacing:
   xs: "0.5rem"
   sm: "1rem"
   md: "1.5rem"
-  lg: "2rem"
+  lg: "2.25rem"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.field}"
-    padding: "0.6rem 1.1rem"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.ground}"
+    rounded: "{rounded.control}"
+    padding: "0.7rem 1.25rem"
   button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.field}"
-    padding: "0.6rem 1.1rem"
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.link}"
+    rounded: "{rounded.control}"
+    padding: "0.7rem 1.25rem"
   panel:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.text}"
     rounded: "{rounded.panel}"
     padding: "1.25rem 1.5rem"
   input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.field}"
-    padding: "0.6rem 0.8rem"
-  shell-bar:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.surface}"
-    height: "4rem"
-  skill-mark-reading:
-    backgroundColor: "{colors.reading}"
-    textColor: "{colors.ink}"
-  skill-mark-speaking:
-    backgroundColor: "{colors.speaking}"
-    textColor: "{colors.surface}"
+    backgroundColor: "{colors.sunken}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.control}"
+    padding: "0.7rem 0.9rem"
+  nav-current:
+    backgroundColor: "{colors.link-soft}"
+    textColor: "{colors.link}"
+    rounded: "{rounded.control}"
 ---
 
 # Design System: Fenzo IELTS
 
 ## Overview
 
-**Creative North Star: "The Quiet Desk"**
+**Creative North Star: "The Friendly Coach"**
 
-A calm study tool. A deep ink top bar, a pale sky ground (deep navy at night), and white rounded panels. Each of the four skills has one colour, but it appears only as a small mark: the icon tile, a task ring, a chart line, a lane fill. Pages share one rhythm: the same bar, the same heading position, the same panels; nothing under the bar changes colour from page to page.
+A playful, chunky learning app: a rounded typeface, bright buttons with a thick darker bottom edge that press down when clicked, white tiles outlined in 2px grey with the same bottom edge, and fat rounded progress bars. The style is in the spirit of popular language-learning apps, built in Fenzo's own colours; it borrows no logo, mascot or font from any of them, and adds no streaks or points.
 
-Navigation, buttons, selects and tables are the standard web ones. Light and dark follow the device.
+Light and dark follow the device. Every page shares the same white top bar.
 
 **Key Characteristics:**
-- One colour per skill, used only as a small mark, never as a page band or as text.
-- Plain, medium-weight type; numbers that matter are bold and tabular, not oversized.
-- Actions are buttons, not loose text links.
-- The results board: each skill's lane runs to its target line.
+- Things you can press look pressable: a 4px darker bottom edge that disappears on click.
+- Uppercase, extra-bold labels on buttons, tags and the nav.
+- One bright colour per skill, on its icon tile, task ring, chart line and progress bar.
+- Choices and the current page turn soft blue with a blue edge.
 
 ## Colors
 
 ### Primary
-- **Ink** (`ink`): the top bar, primary buttons, text and the target line. In dark mode text and primary buttons flip to `night-text`, the bar to `night-shell`.
+- **Green** (`primary`, edge `primary-edge`; `night-primary` with dark text after dark): the main action on every screen and the brand name.
 
 ### Secondary
-- **The four skill colours** (`reading`, `listening`, `writing`, `speaking`, brighter `night-*` versions after dark), each with an "on" colour for icons drawn on it (ink, or white on violet in light mode). Every pair passes 4.5:1.
+- **The four skill colours** (`reading`, `listening`, `writing`, `speaking`): icon tiles (white icons, dark on orange), task rings, chart lines and lane fills.
 
 ### Tertiary
-- **Link blue** (`link`, `night-link`): links, focus rings, the caret and native control accents.
-- **Status** (`good`, `warn`, `danger`): band tiers, right and wrong answers, usage meters. Always with words or an icon.
+- **Blue** (`link`, `link-soft`, `link-edge`): links, secondary buttons, the current nav item, chosen answers and focus rings.
 
 ### Neutral
-- **Sky ground**, **surface** white for panels, **sunken** for tracks, tags and instruction boxes, **muted** for secondary text, **border** for rules and inputs.
+- **White ground**, **sunken** grey for inputs, tracks and tags, **border** grey for every outline and bottom edge, **muted** for secondary text.
 
 ### Named Rules
-**The Small Mark Rule.** A skill colour appears only as a small mark (icon tile, ring, dot, line, lane fill). It never fills a page band or a whole card, and never colours text.
+**The Press Rule.** Anything pressable carries a 4px bottom edge in a darker shade of its own colour; pressing it moves it down 4px and removes the edge.
 
-**The Same Frame Rule.** Every page has the same bar and the same heading position; the current page is shown by a white underline only.
+**The Blue Means Chosen Rule.** Soft blue fill with a blue edge marks the current or chosen thing: the nav item, a picked answer, a selected option.
 
 ## Typography
 
-**Font:** Archivo at normal width, with the system sans as fallback.
+**Font:** Nunito, with the system sans as fallback.
 
 ### Hierarchy
-- **Headline** (700, 1.6–2rem): page titles.
-- **Title** (700, 1.1rem): panel titles.
-- **Number** (700, 2rem, tabular): summary stats and result bands; lane results at 1.35rem.
-- **Body** (400, 1rem, 1.55, 72ch max); Reading passages 1.05rem with 1.75 line height.
-- **Label** (600–700, 0.85–0.9rem): field labels, tags, stat labels in muted.
+- **Headline** (900, up to 2.2rem): page titles.
+- **Title** (800, 1.2rem): panel titles; task and skill names at 800.
+- **Number** (900, about 2.1rem, tabular): summary stats and bands.
+- **Body** (400, 1rem, 1.55); Reading passages 1.05rem at 1.75.
+- **Button label** (800, 0.9rem, uppercase, 0.04em tracking): buttons, tags, nav, table headers and stat labels.
 
 ## Layout
 
-A 1100px column with 1.5rem side padding (1rem on phones). Panels stack with 1.25–1.5rem gaps. The study plan has a header row (title, "Change my goal" button), then two columns: summary and results board left, Today right; on narrow screens Today comes right after the summary. Reading and Listening show passage and questions side by side from 900px. Forms cap at 44rem.
+A 1100px column with 1.5rem padding (1rem on phones). The study plan: title row with "Change my goal", then summary and results board on the left and Today on the right; on narrow screens Today comes right after the summary. Reading and Listening show passage and questions side by side from 900px. Forms cap at 44rem.
 
 ## Elevation & Depth
 
-Light mode panels carry one soft shadow; dark mode uses a 1px border instead. Never both.
+No soft shadows. Depth comes only from 2px outlines and the solid bottom edge on pressable things.
 
 ## Shapes
 
-10px for buttons, fields, options and answer boxes; 16px for panels; 8–10px for skill icon tiles; full rounding only for tags, chips and progress tracks.
+12px for buttons, inputs, answer tiles and nav items; 16px for panels and home tiles; 10–14px for skill icon tiles; full rounding for tags, chips and progress tracks.
 
 ## Components
 
 ### Buttons
-Primary is ink with white text (inverted in dark mode); secondary is white with a 1px border that darkens on hover; ghost is link-blue text. All 10px radius, weight 600.
+Primary green with white uppercase label; secondary white with grey outline and blue label; ghost is blue text. All carry the bottom edge except ghost.
 
 ### Chips (if used)
-Plan chips are sunken pills with a dot in the skill colour. Done chips strike through; missed chips are dashed.
+Grey pills with a dot in the skill colour on the plan calendar; done chips strike through, missed ones are dashed.
 
 ### Cards / Containers
-White panels with the soft shadow; never nested.
+White panels with a 2px grey outline. Home skill tiles add the bottom edge and press down.
 
 ### Inputs / Fields
-1px border fields that turn link blue on focus with a soft ring, red when invalid. Selects use a drawn chevron. Answer choices are bordered rows that take an ink border when chosen. Expandable sections ("Show as a table") use a small bordered toggle, not a text link.
+Grey-filled fields with a 2px outline that turn white with a blue outline on focus. Answer choices are outlined tiles with a bottom edge that turn soft blue when chosen.
 
 ### Navigation
-The ink bar: brand, then muted white links; the current page is white with a 2px white underline. Under 720px it scrolls sideways.
+White bar with a 2px bottom border, the brand in bold green, then uppercase links; the current page is a soft blue tab with a blue outline.
 
 ### Results Board
-One row per skill: icon tile, name and evidence line ("1 attempt, last on Tue 22 Dec"), a track from band 3 to 9 filled in the skill colour, an ink target line, and the estimate with "target 7.0" under it. Lanes run in once on load; reduced motion turns this off.
+One row per skill: icon tile, name and evidence line, a fat track from band 3 to 9 filled in the skill colour with a light highlight stripe, a dark target line, and the estimate with "target 7.0" under it.
 
 ## Do's and Don'ts
 
 ### Do:
-- Do keep every page on the same frame: bar, heading, panels.
-- Do make every action a button.
+- Do give every pressable element the bottom edge.
+- Do keep labels on buttons and tags uppercase and extra bold.
 - Do pair every status colour with words or a drawn icon.
 - Do draw icons as SVG on a 24-unit grid with a 2-unit round stroke.
 
 ### Don't:
-- Don't put coloured bands under the bar or fill cards with skill colours.
-- Don't use oversized or condensed display numbers.
-- Don't use a skill colour for text or links.
-- Don't put a coloured stripe down one side of a box.
+- Don't copy another app's logo, mascot or font.
+- Don't add streaks, points, hearts or mascots.
+- Don't use soft drop shadows; depth is outlines and bottom edges.
+- Don't use a skill colour for text.
 - Don't use emoji or text symbols as icons.
-- Don't add streaks, points or mascots.

@@ -1,7 +1,7 @@
 .login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--ui-bg); }
-.login__brand { background: var(--shell-bg); color: var(--shell-text); display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; padding: 3rem clamp(1.5rem, 5vw, 4.5rem); }
-.login__name { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
-.login__line { color: var(--shell-muted); font-size: 1.15rem; max-width: 34ch; margin: 0; }
+.login__brand { background: var(--ui-primary); color: var(--ui-primary-text); display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; padding: 3rem clamp(1.5rem, 5vw, 4.5rem); }
+.login__name { font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem); font-weight: 900; letter-spacing: -0.015em; line-height: 1.1; }
+.login__line { color: var(--ui-primary-text); font-weight: 700; opacity: 0.92; font-size: 1.15rem; max-width: 34ch; margin: 0; }
 .login__form { display: grid; place-items: center; padding: 3rem 1.5rem; }
 .login__box { width: 100%; max-width: 24rem; }
 .login__box h1 { margin-bottom: 1.5rem; }

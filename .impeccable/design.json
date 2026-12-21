@@ -1,225 +1,10 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T19:21:07.744434+00:00",
+  "generatedAt": "2026-12-21T19:35:16.696472+00:00",
   "title": "Design System: Fenzo IELTS",
   "extensions": {
-    "colorMeta": {
-      "ink": {
-        "role": "primary",
-        "displayName": "Ink",
-        "canonical": "#0f2140",
-        "tonalRamp": [
-          "#050a13",
-          "#081020",
-          "#0a172d",
-          "#0e1e3a",
-          "#33425d",
-          "#6f7a8c",
-          "#abb1bc",
-          "#dbdee2"
-        ]
-      },
-      "sky-ground": {
-        "role": "neutral",
-        "displayName": "Sky Ground",
-        "canonical": "#eef4fa",
-        "tonalRamp": [
-          "#47494b",
-          "#777a7d",
-          "#a7abaf",
-          "#d6dce1",
-          "#f1f6fb",
-          "#f5f8fc",
-          "#f9fbfd",
-          "#fcfdfe"
-        ]
-      },
-      "surface": {
-        "role": "neutral",
-        "displayName": "Surface",
-        "canonical": "#ffffff",
-        "tonalRamp": [
-          "#4d4d4d",
-          "#808080",
-          "#b2b2b2",
-          "#e6e6e6",
-          "#ffffff",
-          "#ffffff",
-          "#ffffff",
-          "#ffffff"
-        ]
-      },
-      "sunken": {
-        "role": "neutral",
-        "displayName": "Sunken",
-        "canonical": "#e3ebf4",
-        "tonalRamp": [
-          "#444749",
-          "#72767a",
-          "#9fa4ab",
-          "#ccd4dc",
-          "#e7eef6",
-          "#eef3f8",
-          "#f5f8fb",
-          "#fbfcfd"
-        ]
-      },
-      "muted": {
-        "role": "neutral",
-        "displayName": "Muted Text",
-        "canonical": "#46597a",
-        "tonalRamp": [
-          "#151b25",
-          "#232c3d",
-          "#313e55",
-          "#3f506e",
-          "#62728e",
-          "#909baf",
-          "#bec5d0",
-          "#e3e6eb"
-        ]
-      },
-      "border": {
-        "role": "neutral",
-        "displayName": "Border",
-        "canonical": "#cfdbe9",
-        "tonalRamp": [
-          "#3e4246",
-          "#686e74",
-          "#9199a3",
-          "#bac5d2",
-          "#d6e0ec",
-          "#e2e9f2",
-          "#eef2f7",
-          "#f8fafc"
-        ]
-      },
-      "link": {
-        "role": "tertiary",
-        "displayName": "Link Blue",
-        "canonical": "#1a58c7",
-        "tonalRamp": [
-          "#081a3c",
-          "#0d2c64",
-          "#123e8b",
-          "#174fb3",
-          "#3c71cf",
-          "#769bdd",
-          "#afc5eb",
-          "#dde6f7"
-        ]
-      },
-      "reading": {
-        "role": "secondary",
-        "displayName": "Reading Green",
-        "canonical": "#1fa36b",
-        "tonalRamp": [
-          "#093120",
-          "#105236",
-          "#16724b",
-          "#1c9360",
-          "#41b181",
-          "#79c8a6",
-          "#b1dfcb",
-          "#ddf1e9"
-        ]
-      },
-      "listening": {
-        "role": "secondary",
-        "displayName": "Listening Sky",
-        "canonical": "#2aa7e0",
-        "tonalRamp": [
-          "#0d3243",
-          "#155470",
-          "#1d759d",
-          "#2696ca",
-          "#4ab4e5",
-          "#7fcaec",
-          "#b4e0f4",
-          "#dff2fa"
-        ]
-      },
-      "writing": {
-        "role": "secondary",
-        "displayName": "Writing Orange",
-        "canonical": "#f28c28",
-        "tonalRamp": [
-          "#492a0c",
-          "#794614",
-          "#a9621c",
-          "#da7e24",
-          "#f49d48",
-          "#f7ba7e",
-          "#fad7b4",
-          "#fdeedf"
-        ]
-      },
-      "speaking": {
-        "role": "secondary",
-        "displayName": "Speaking Violet",
-        "canonical": "#7b61d1",
-        "tonalRamp": [
-          "#251d3f",
-          "#3e3068",
-          "#564492",
-          "#6f57bc",
-          "#8f79d8",
-          "#b0a0e3",
-          "#d1c8ef",
-          "#ebe7f8"
-        ]
-      },
-      "good": {
-        "role": "status",
-        "displayName": "Good",
-        "canonical": "#13804c",
-        "tonalRamp": [
-          "#062617",
-          "#0a4026",
-          "#0d5a35",
-          "#117344",
-          "#369367",
-          "#71b394",
-          "#acd3c0",
-          "#dcece4"
-        ]
-      },
-      "warn": {
-        "role": "status",
-        "displayName": "Warn",
-        "canonical": "#a65f00",
-        "tonalRamp": [
-          "#321d00",
-          "#533000",
-          "#744200",
-          "#955600",
-          "#b37726",
-          "#ca9f66",
-          "#e0c7a6",
-          "#f2e7d9"
-        ]
-      },
-      "danger": {
-        "role": "status",
-        "displayName": "Danger",
-        "canonical": "#b93226",
-        "tonalRamp": [
-          "#380f0b",
-          "#5c1913",
-          "#82231b",
-          "#a62d22",
-          "#c45147",
-          "#d5847d",
-          "#e6b7b3",
-          "#f4e0de"
-        ]
-      }
-    },
+    "colorMeta": {},
     "typographyMeta": {
-      "display-number": {
-        "displayName": "Display Number",
-        "purpose": "Summary stats and result bands, bold and tabular."
-      },
       "headline": {
         "displayName": "Headline",
         "purpose": "Page titles."
@@ -228,20 +13,24 @@
         "displayName": "Title",
         "purpose": "Panel titles."
       },
+      "number": {
+        "displayName": "Number",
+        "purpose": "Stats and bands."
+      },
       "body": {
         "displayName": "Body",
-        "purpose": "All reading text."
+        "purpose": "Reading text."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Field labels and tags."
+      "button-label": {
+        "displayName": "Button Label",
+        "purpose": "Buttons, tags, nav."
       }
     },
     "shadows": [
       {
-        "name": "panel",
-        "value": "0 1px 2px rgb(15 33 64 / 0.06), 0 10px 28px -14px rgb(15 33 64 / 0.22)",
-        "purpose": "Light-mode panels; dark mode uses a 1px border instead."
+        "name": "press-edge",
+        "value": "0 4px 0 <darker shade>",
+        "purpose": "Bottom edge on pressable elements; removed on press."
       }
     ],
     "motion": [
@@ -272,93 +61,84 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Ink pill for the main action on a screen.",
+      "description": "Green pressable button for the main action.",
       "html": "<button class=\"ds-btn-primary\">Start</button>",
-      "css": "font-family: Archivo, system-ui, sans-serif;.ds-btn-primary{background:#0f2140;color:#fff;border:2px solid transparent;border-radius:10px;padding:0.6rem 1.1rem;font-weight:600;cursor:pointer;transition:background-color 160ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-primary:hover{background:#213a63}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:3px solid #1a58c7;outline-offset:2px}"
+      "css": ".ds-btn-primary{font-family:Nunito,system-ui,sans-serif;background:#268510;color:#fff;border:2px solid transparent;border-radius:12px;padding:0.7rem 1.25rem;font-weight:800;font-size:0.9rem;letter-spacing:0.04em;text-transform:uppercase;box-shadow:0 4px 0 #1a5f0a;cursor:pointer;transition:transform 80ms,box-shadow 80ms}.ds-btn-primary:hover{background:#2c9614}.ds-btn-primary:active{transform:translateY(4px);box-shadow:none}.ds-btn-primary:focus-visible{outline:3px solid #0f76c0;outline-offset:2px}"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "White pill with a border for secondary actions.",
-      "html": "<button class=\"ds-btn-secondary\">Show in text</button>",
-      "css": ".ds-btn-secondary{background:#fff;color:#0f2140;border:2px solid #cfdbe9;border-radius:10px;padding:0.6rem 1.1rem;font-weight:600;cursor:pointer}.ds-btn-secondary:hover{border-color:#0f2140}.ds-btn-secondary:focus-visible{outline:3px solid #1a58c7;outline-offset:2px}"
+      "description": "White pressable button with a blue label.",
+      "html": "<button class=\"ds-btn-secondary\">Change my goal</button>",
+      "css": ".ds-btn-secondary{font-family:Nunito,system-ui,sans-serif;background:#fff;color:#0f76c0;border:2px solid #e2e6e8;border-radius:12px;padding:0.7rem 1.25rem;font-weight:800;font-size:0.9rem;letter-spacing:0.04em;text-transform:uppercase;box-shadow:0 4px 0 #e2e6e8;cursor:pointer}.ds-btn-secondary:hover{background:#f1f4f5}.ds-btn-secondary:active{transform:translateY(4px);box-shadow:none}"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Labelled field with a 2px border that turns link blue on focus.",
-      "html": "<label class=\"ds-field\"><span>Topic</span><input class=\"ds-input\" placeholder=\"science\"></label>",
-      "css": ".ds-field{display:flex;flex-direction:column;gap:0.35rem;font-weight:700;font-size:0.9rem;color:#0f2140}.ds-input{font:inherit;font-weight:400;font-size:1rem;padding:0.6rem 0.8rem;border-radius:10px;border:1px solid #cfdbe9;background:#fff;color:#0f2140}.ds-input:focus{outline:none;border-color:#1a58c7;box-shadow:0 0 0 3px rgba(26,88,199,0.3)}"
+      "description": "Grey field that turns white with a blue outline on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"science\">",
+      "css": ".ds-input{font-family:Nunito,system-ui,sans-serif;font-size:1rem;padding:0.7rem 0.9rem;border-radius:12px;border:2px solid #e2e6e8;background:#f1f4f5;color:#2b3035}.ds-input:focus{outline:none;border-color:#0f76c0;background:#fff}"
     },
     {
-      "name": "Shell Navigation",
+      "name": "Navigation",
       "kind": "nav",
-      "refersTo": "shell-bar",
-      "description": "Ink bar; the current page gets a white underline.",
-      "html": "<div class=\"ds-shell\"><nav class=\"ds-nav\"><b>Fenzo IELTS</b><a aria-current=\"page\">Study plan</a><a>Reading</a><a>Listening</a></nav></div>",
-      "css": ".ds-shell{background:#0f2140;color:#fff}.ds-nav{display:flex;align-items:center;gap:1.5rem;padding:0 1.5rem;height:4rem}.ds-nav b{font-weight:800;font-size:1.2rem}.ds-nav a{display:inline-flex;align-items:center;gap:0.45rem;color:#b9c8de;font-weight:600;cursor:pointer;height:100%;border-bottom:3px solid transparent}.ds-nav a:hover{color:#fff}.ds-nav a[aria-current]{color:#fff;border-bottom-color:#fff}.ds-nav i{width:0.55rem;height:0.55rem;border-radius:50%}.ds-strip{display:grid;grid-template-columns:repeat(4,1fr);height:6px}"
+      "refersTo": "nav-current",
+      "description": "White bar; the current page is a soft blue tab.",
+      "html": "<nav class=\"ds-nav\"><b>Fenzo IELTS</b><a class=\"on\">Study plan</a><a>Reading</a><a>Listening</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:0.4rem;padding:0.6rem 1rem;border-bottom:2px solid #e2e6e8;font-family:Nunito,system-ui,sans-serif}.ds-nav b{color:#268510;font-weight:900;font-size:1.5rem;margin-right:1.5rem}.ds-nav a{padding:0.45rem 0.8rem;border-radius:12px;border:2px solid transparent;color:#687278;font-weight:800;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer}.ds-nav a:hover{background:#f1f4f5}.ds-nav a.on{color:#0f76c0;background:#e4f3fd;border-color:#8ccbf3}"
     },
     {
-      "name": "Plan Chip",
-      "kind": "chip",
-      "refersTo": null,
-      "description": "Sunken pill with a dot in the skill colour.",
-      "html": "<span class=\"ds-chip\"><i></i>Reading - Matching headings</span>",
-      "css": ".ds-chip{display:inline-flex;align-items:center;gap:0.45rem;font-size:0.875rem;font-weight:600;border-radius:999px;padding:0.2rem 0.7rem 0.2rem 0.5rem;background:#e3ebf4;color:#0f2140}.ds-chip i{width:0.6rem;height:0.6rem;border-radius:50%;background:#1fa36b}"
-    },
-    {
-      "name": "Panel",
-      "kind": "card",
-      "refersTo": "panel",
-      "description": "Rounded white panel with one soft shadow.",
-      "html": "<section class=\"ds-panel\"><h3>Today</h3><p>Nothing planned today. Enjoy the rest.</p></section>",
-      "css": ".ds-panel{background:#fff;color:#0f2140;border-radius:16px;padding:1.25rem 1.5rem;box-shadow:0 1px 2px rgba(15,33,64,0.06),0 10px 28px -14px rgba(15,33,64,0.22)}.ds-panel h3{margin:0 0 0.75rem;font-weight:800;font-size:1.2rem}"
-    },
-    {
-      "name": "Results Lane",
+      "name": "Answer Tile",
       "kind": "custom",
       "refersTo": null,
-      "description": "One skill lane on the results board: estimate fill and target line.",
-      "html": "<div class=\"ds-lane\"><strong>Reading</strong><div class=\"ds-track\"><span class=\"ds-fill\"></span><span class=\"ds-target\"></span></div><span class=\"ds-num\">6.5</span></div>",
-      "css": ".ds-lane{display:grid;grid-template-columns:8rem 1fr 4rem;gap:1rem;align-items:center;color:#0f2140}.ds-track{position:relative;height:1rem;border-radius:999px;background:#e3ebf4}.ds-fill{position:absolute;inset:0 auto 0 0;width:58%;border-radius:999px;background:#1fa36b}.ds-target{position:absolute;left:66%;top:-0.45rem;bottom:-0.45rem;width:4px;border-radius:2px;background:#0f2140}.ds-num{font-size:1.35rem;font-weight:700;text-align:right}"
+      "description": "Outlined answer choice that turns blue when chosen.",
+      "html": "<label class=\"ds-choice\"><input type=\"radio\" checked> A. The water there is richer in food.</label>",
+      "css": ".ds-choice{display:flex;gap:0.6rem;padding:0.65rem 0.9rem;border-radius:12px;border:2px solid #8ccbf3;box-shadow:0 3px 0 #8ccbf3;background:#e4f3fd;color:#0f76c0;font-weight:700;font-family:Nunito,system-ui,sans-serif}"
+    },
+    {
+      "name": "Skill Tile",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Home page skill tile that presses down.",
+      "html": "<a class=\"ds-tile\"><span class=\"ds-icon\"></span><b>Reading</b></a>",
+      "css": ".ds-tile{display:flex;align-items:center;gap:1rem;padding:1.25rem;border-radius:16px;border:2px solid #e2e6e8;box-shadow:0 4px 0 #e2e6e8;font-family:Nunito,system-ui,sans-serif;font-size:1.25rem;color:#2b3035;cursor:pointer}.ds-tile:hover{background:#f1f4f5}.ds-tile:active{transform:translateY(4px);box-shadow:none}.ds-icon{width:3.5rem;height:3.5rem;border-radius:14px;background:#3fa51b;box-shadow:inset 0 -4px 0 rgba(0,0,0,0.18)}"
     }
   ],
   "narrative": {
-    "northStar": "The Quiet Desk",
-    "overview": "A calm study tool. A deep ink top bar, a pale sky ground (deep navy at night), and white rounded panels. Each of the four skills has one colour, but it appears only as a small mark: the icon tile, a task ring, a chart line, a lane fill. Pages share one rhythm: the same bar, the same heading position, the same panels; nothing under the bar changes colour from page to page.\n\nNavigation, buttons, selects and tables are the standard web ones. Light and dark follow the device.",
+    "northStar": "The Friendly Coach",
+    "overview": "A playful, chunky learning app: a rounded typeface, bright buttons with a thick darker bottom edge that press down when clicked, white tiles outlined in 2px grey with the same bottom edge, and fat rounded progress bars. The style is in the spirit of popular language-learning apps, built in Fenzo's own colours; it borrows no logo, mascot or font from any of them, and adds no streaks or points.\n\nLight and dark follow the device. Every page shares the same white top bar.",
     "keyCharacteristics": [
-      "One colour per skill, used only as a small mark, never as a page band or as text.",
-      "Plain, medium-weight type; numbers that matter are bold and tabular, not oversized.",
-      "Actions are buttons, not loose text links.",
-      "The results board: each skill's lane runs to its target line."
+      "Things you can press look pressable: a 4px darker bottom edge that disappears on click.",
+      "Uppercase, extra-bold labels on buttons, tags and the nav.",
+      "One bright colour per skill, on its icon tile, task ring, chart line and progress bar.",
+      "Choices and the current page turn soft blue with a blue edge."
     ],
     "rules": [
       {
-        "name": "The Small Mark Rule",
-        "body": "A skill colour appears only as a small mark (icon tile, ring, dot, line, lane fill). It never fills a page band or a whole card, and never colours text.",
+        "name": "The Press Rule",
+        "body": "Anything pressable carries a 4px bottom edge in a darker shade of its own colour; pressing it moves it down 4px and removes the edge.",
         "section": "colors"
       },
       {
-        "name": "The Same Frame Rule",
-        "body": "Every page has the same bar and the same heading position; the current page is shown by a white underline only.",
+        "name": "The Blue Means Chosen Rule",
+        "body": "Soft blue fill with a blue edge marks the current or chosen thing: the nav item, a picked answer, a selected option.",
         "section": "colors"
       }
     ],
     "dos": [
-      "Do keep every page on the same frame: bar, heading, panels.",
-      "Do make every action a button.",
+      "Do give every pressable element the bottom edge.",
+      "Do keep labels on buttons and tags uppercase and extra bold.",
       "Do pair every status colour with words or a drawn icon.",
       "Do draw icons as SVG on a 24-unit grid with a 2-unit round stroke."
     ],
     "donts": [
-      "Don't put coloured bands under the bar or fill cards with skill colours.",
-      "Don't use oversized or condensed display numbers.",
-      "Don't use a skill colour for text or links.",
-      "Don't put a coloured stripe down one side of a box.",
-      "Don't use emoji or text symbols as icons.",
-      "Don't add streaks, points or mascots."
+      "Don't copy another app's logo, mascot or font.",
+      "Don't add streaks, points, hearts or mascots.",
+      "Don't use soft drop shadows; depth is outlines and bottom edges.",
+      "Don't use a skill colour for text.",
+      "Don't use emoji or text symbols as icons."
     ]
   }
 }
