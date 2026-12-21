@@ -14,6 +14,7 @@ export function BandScore({ band, label }: BandScoreProps) {
   return (
     <div className={`ui-band ui-band--${tier(band)}`}>
       <span className="ui-band__value">{band.toFixed(1)}</span>
+      <span className="ui-band__rule" aria-hidden="true" />
       {label ? <span className="ui-band__label">{label}</span> : null}
     </div>
   );

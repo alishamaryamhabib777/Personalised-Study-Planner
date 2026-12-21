@@ -14,3 +14,5 @@ export { BandScore } from "./BandScore";
 export type { BandScoreProps } from "./BandScore";
 export { CriteriaBreakdown, CRITERION_LABELS } from "./CriteriaBreakdown";
 export type { CriteriaBreakdownProps } from "./CriteriaBreakdown";
+export { SkillIcon, SkillMark } from "./SkillMark";
+export type { SkillId } from "./SkillMark";
