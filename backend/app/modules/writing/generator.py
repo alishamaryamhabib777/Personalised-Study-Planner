@@ -81,32 +81,91 @@ def generate_task2_prompt(settings: GenerateRequest) -> dict[str, str]:
         }
 
 
-def _chart(base64_name: str) -> tuple[list[str], list[int]]:
-    labels = ["2019", "2020", "2021", "2022", "2023"]
-    rng = random.Random(base64_name)
+# Task 1 topics. Line and bar charts show one measure changing over five years.
+TREND_TOPICS = [
+    ("Use of public transport", "the percentage of residents who used public transport each week"),
+    ("Internet use at home", "the percentage of households with internet access"),
+    ("Household recycling", "the percentage of household waste that was recycled"),
+    ("Renewable electricity", "the share of electricity produced from renewable sources"),
+    ("Weekly exercise", "the percentage of adults who exercised at least once a week"),
+    ("Online shopping", "the percentage of retail sales made online"),
+]
+# Pie charts show the parts of one whole in a single year, adding up to 100%.
+SHARE_TOPICS = [
+    (
+        "How people travelled to work",
+        "how people in a city travelled to work",
+        ["Car", "Bus", "Train", "Bicycle", "Walking"],
+    ),
+    (
+        "Household spending",
+        "how an average household spent its income",
+        ["Housing", "Food", "Transport", "Leisure", "Other"],
+    ),
+    (
+        "Sources of electricity",
+        "where a country's electricity came from",
+        ["Gas", "Coal", "Wind", "Solar", "Hydro"],
+    ),
+    (
+        "Students' free time",
+        "how university students spent their free time",
+        ["Social media", "Sport", "Part-time work", "Reading", "Other"],
+    ),
+]
+YEARS = ["2019", "2020", "2021", "2022", "2023"]
+
+
+def _trend(rng: random.Random) -> list[int]:
     values = [rng.randint(20, 55)]
     for _ in range(4):
         values.append(max(10, min(90, values[-1] + rng.randint(-8, 12))))
-    return labels, values
+    return values
+
+
+def _shares(rng: random.Random, parts: int) -> list[int]:
+    """Whole percentages for each part that add up to exactly 100."""
+    weights = [rng.uniform(1, 6) for _ in range(parts)]
+    raw = [w / sum(weights) * 100 for w in weights]
+    values = [max(3, round(v)) for v in raw]
+    values[values.index(max(values))] += 100 - sum(values)
+    return values
 
 
 def build_task1(
     chart: str,
     module_type: str,
     topic: str | None,
-    seed: int,
+    seed: int | None,
 ) -> dict[str, Any]:
-    labels, values = _chart(f"{topic or 'transport'}-{seed}")
-    title = (topic or "use of public transport").title()
-    prompt = (
-        f"The chart below shows {title.lower()} in a city over five years. "
-        "Summarise the main features and make comparisons where relevant."
-    )
+    rng = random.Random(seed if seed is not None else random.SystemRandom().randrange(10**9))
+    if chart == "pie":
+        title, what, labels = rng.choice(SHARE_TOPICS)
+        values = _shares(rng, len(labels))
+        prompt = (
+            f"The pie chart below shows {what} in 2023. "
+            "Summarise the information by selecting and reporting the main features, "
+            "and make comparisons where relevant."
+        )
+        series_name = "Share (%)"
+    else:
+        if topic:
+            title, what = topic.strip().capitalize(), f"the percentage for {topic.strip().lower()}"
+        else:
+            title, what = rng.choice(TREND_TOPICS)
+        labels, values = YEARS, _trend(rng)
+        kind = "bar chart" if chart == "bar" else "line graph"
+        prompt = (
+            f"The {kind} below shows {what} in one city between 2019 and 2023. "
+            "Summarise the information by selecting and reporting the main features, "
+            "and make comparisons where relevant."
+        )
+        series_name = "Percentage"
     chart_payload: dict[str, Any] = {
         "type": chart,
         "title": title,
         "labels": labels,
-        "series": [{"name": "Percentage", "values": values}],
+        "series": [{"name": series_name, "values": values}],
     }
 
     image: str | None = None
@@ -120,7 +179,8 @@ def build_task1(
         if chart == "bar":
             ax.bar(labels, values, color="#4f46e5")
         elif chart == "pie":
-            ax.pie(values, labels=labels, autopct="%1.1f%%")
+            ax.pie(values, labels=labels, autopct="%1.0f%%", startangle=90, counterclock=False)
+            ax.axis("equal")
         else:
             ax.plot(labels, values, marker="o", linewidth=2, color="#4f46e5")
             ax.fill_between(range(len(labels)), values, alpha=0.12)

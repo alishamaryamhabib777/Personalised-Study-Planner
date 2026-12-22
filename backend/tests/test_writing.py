@@ -79,3 +79,29 @@ def test_submit_requires_essay(client):
 
 def test_browser_requires_login(browser):
     assert browser.post("/api/writing/generate", json={"task": 2}).status_code == 401
+
+
+def test_pie_chart_shares_add_up_to_100():
+    from app.modules.writing.generator import build_task1
+
+    for seed in range(50):
+        made = build_task1("pie", "academic", None, seed)
+        values = made["chart"]["series"][0]["values"]
+        assert sum(values) == 100
+        assert min(values) > 0
+        assert "pie chart" in made["prompt"]
+
+
+def test_task1_charts_vary_between_requests():
+    from app.modules.writing.generator import build_task1
+
+    charts = {
+        (made["chart"]["title"], tuple(made["chart"]["series"][0]["values"]))
+        for made in (build_task1("line", "academic", None, seed) for seed in range(10))
+    }
+    assert len(charts) > 5
+    # The same seed still gives the same chart, so content can be rebuilt.
+    assert (
+        build_task1("bar", "academic", None, 7)["chart"]
+        == build_task1("bar", "academic", None, 7)["chart"]
+    )

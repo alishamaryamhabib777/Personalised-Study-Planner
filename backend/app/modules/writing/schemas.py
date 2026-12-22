@@ -23,7 +23,7 @@ class GenerateRequest(BaseModel):
     ] = "opinion"
     topic: str | None = None
     difficulty: float = Field(default=0.5, ge=0, le=1)
-    seed: int = 1
+    seed: int | None = None  # None: a new chart each time
 
     @model_validator(mode="after")
     def derive_task(self) -> "GenerateRequest":
