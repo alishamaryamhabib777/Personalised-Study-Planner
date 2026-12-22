@@ -33,6 +33,8 @@ export function WritingPractice() {
   const [content, setContent] = useState<WritingContent | null>(null);
   const [task, setTask] = useState<1 | 2>(2);
   const [moduleType, setModuleType] = useState<"academic" | "general_training">("academic");
+  const [chart, setChart] = useState<"line" | "bar" | "pie">("line");
+  const [essayType, setEssayType] = useState("opinion");
   const [essay, setEssay] = useState("");
   const [previousEssay, setPreviousEssay] = useState("");
   const [previousCriteria, setPreviousCriteria] = useState<Record<string, number> | null>(null);
@@ -55,7 +57,9 @@ export function WritingPractice() {
     try {
       setContent(await generateWriting({
         task,
-        module_type: moduleType,
+        // Task 1 here is the Academic chart task; General Training letters are not offered.
+        module_type: task === 1 ? "academic" : moduleType,
+        ...(task === 1 ? { chart } : { essay_type: essayType }),
         planned_task_id: taskId,
       }));
     } catch (e) {
@@ -124,22 +128,45 @@ export function WritingPractice() {
   if (!content) {
     return (
       <Card title="Choose a task" className="ui-card--narrow">
-        <p>Generate an Academic Task 1 visual or a Task 2 essay prompt.</p>
+        <p>Generate an Academic Task 1 chart or a Task 2 essay question.</p>
         <div className="ui-row">
           <label className="ui-field">
             <span className="ui-field__label">Task</span>
             <select className="ui-field__input" value={task} onChange={(e) => setTask(Number(e.target.value) as 1 | 2)}>
-              <option value={1}>Task 1</option>
-              <option value={2}>Task 2</option>
+              <option value={1}>Task 1 (Academic chart)</option>
+              <option value={2}>Task 2 (essay)</option>
             </select>
           </label>
-          <label className="ui-field">
-            <span className="ui-field__label">Module</span>
-            <select className="ui-field__input" value={moduleType} onChange={(e) => setModuleType(e.target.value as "academic" | "general_training")}>
-              <option value="academic">Academic</option>
-              <option value="general_training">General Training</option>
-            </select>
-          </label>
+          {task === 1 ? (
+            <label className="ui-field">
+              <span className="ui-field__label">Chart</span>
+              <select className="ui-field__input" value={chart} onChange={(e) => setChart(e.target.value as "line" | "bar" | "pie")}>
+                <option value="line">Line graph</option>
+                <option value="bar">Bar chart</option>
+                <option value="pie">Pie chart</option>
+              </select>
+            </label>
+          ) : (
+            <>
+              <label className="ui-field">
+                <span className="ui-field__label">Essay type</span>
+                <select className="ui-field__input" value={essayType} onChange={(e) => setEssayType(e.target.value)}>
+                  <option value="opinion">Opinion</option>
+                  <option value="discussion">Discuss both views</option>
+                  <option value="problem_solution">Problem and solution</option>
+                  <option value="advantages_disadvantages">Advantages and disadvantages</option>
+                  <option value="two_part">Two-part question</option>
+                </select>
+              </label>
+              <label className="ui-field">
+                <span className="ui-field__label">Module</span>
+                <select className="ui-field__input" value={moduleType} onChange={(e) => setModuleType(e.target.value as "academic" | "general_training")}>
+                  <option value="academic">Academic</option>
+                  <option value="general_training">General Training</option>
+                </select>
+              </label>
+            </>
+          )}
         </div>
         <Button onClick={start} loading={busy}>Generate prompt</Button>
         {error ? <p role="alert" className="ui-alert">{error}</p> : null}

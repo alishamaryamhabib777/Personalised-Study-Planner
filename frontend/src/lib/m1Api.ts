@@ -70,6 +70,7 @@ export interface Submission {
 }
 
 export interface Settings {
+  module_type?: "academic" | "general_training";
   topic?: string;
   question_types?: string[];
   question_count?: number;

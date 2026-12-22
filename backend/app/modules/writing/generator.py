@@ -120,12 +120,13 @@ def build_task1(
         if chart == "bar":
             ax.bar(labels, values, color="#4f46e5")
         elif chart == "pie":
-            ax.pie(values, labels=labels, autopct="%1.1f")
+            ax.pie(values, labels=labels, autopct="%1.1f%%")
         else:
             ax.plot(labels, values, marker="o", linewidth=2, color="#4f46e5")
             ax.fill_between(range(len(labels)), values, alpha=0.12)
         ax.set_title(title)
-        ax.set_ylabel("Percentage")
+        if chart != "pie":  # a pie has no y-axis; the label would sit on a slice name
+            ax.set_ylabel("Percentage")
         fig.tight_layout()
         buf = io.BytesIO()
         fig.savefig(buf, format="png", dpi=120)
