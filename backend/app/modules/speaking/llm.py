@@ -19,6 +19,14 @@ def _round_half(x: float) -> float:
 
 
 def get_llm() -> Any | None:
+    from app import demo_cache
+
+    if demo_cache.mode() == "replay":
+        return demo_cache.wrap_llm(None)
+    return demo_cache.wrap_llm(_real_llm())
+
+
+def _real_llm() -> Any | None:
     provider = os.getenv("LLM_PROVIDER", "").lower()
     model = os.getenv("LLM_MODEL", "")
     api_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")

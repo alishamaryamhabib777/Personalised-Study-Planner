@@ -49,6 +49,14 @@ class GoogleSynthesizer:
 
 def get_synthesizer() -> Synthesizer | None:
     """None when no provider is configured."""
+    from app import demo_cache
+
+    if demo_cache.mode() == "replay":
+        return demo_cache.wrap_synthesizer(None)
+    return demo_cache.wrap_synthesizer(_real_synthesizer())
+
+
+def _real_synthesizer() -> Synthesizer | None:
     provider = os.getenv("TTS_PROVIDER", "").strip().lower()
     if not provider:
         return None

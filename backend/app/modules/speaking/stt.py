@@ -26,6 +26,17 @@ class SttNotConfigured(RuntimeError):
 
 
 def transcribe(audio: bytes, filename: str = "audio.webm") -> list[dict[str, Any]]:
+    from app import demo_cache
+
+    replayed = demo_cache.replay_transcript()
+    if replayed is not None:
+        return replayed
+    words = _transcribe(audio, filename)
+    demo_cache.record_transcript(words)
+    return words
+
+
+def _transcribe(audio: bytes, filename: str) -> list[dict[str, Any]]:
     provider = os.getenv("SPEAKING_STT_PROVIDER", "").lower()
     if provider == "whisper":
         return _whisper(audio, filename)

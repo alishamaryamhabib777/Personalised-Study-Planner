@@ -16,6 +16,14 @@ class ChatModel(Protocol):
 
 def get_chat_model(temperature: float = 0.7) -> ChatModel | None:
     """None when no LLM is configured. A half-finished configuration raises."""
+    from app import demo_cache
+
+    if demo_cache.mode() == "replay":
+        return demo_cache.wrap_llm(None)
+    return demo_cache.wrap_llm(_real_model(temperature))
+
+
+def _real_model(temperature: float) -> ChatModel | None:
     provider = os.getenv("LLM_PROVIDER", "").strip().lower()
     if not provider:
         return None
