@@ -81,7 +81,8 @@ def generate_task2_prompt(settings: GenerateRequest) -> dict[str, str]:
         }
 
 
-# Task 1 topics. Line and bar charts show one measure changing over five years.
+# Fallback Task 1 topics, for when no LLM is set up or its answer is unusable.
+# Line and bar charts show one measure changing over five years.
 TREND_TOPICS = [
     ("Use of public transport", "the percentage of residents who used public transport each week"),
     ("Internet use at home", "the percentage of households with internet access"),
@@ -132,6 +133,54 @@ def _shares(rng: random.Random, parts: int) -> list[int]:
     return values
 
 
+def _ai_chart(chart: str, topic: str | None) -> dict[str, Any] | None:
+    """Ask the LLM for a fresh chart topic and data; None when unavailable or unusable."""
+    llm = get_chat_model(temperature=0.9)
+    if llm is None:
+        return None
+    if chart == "pie":
+        shape = (
+            "a pie chart: one whole split into exactly 5 parts in 2023. "
+            "'labels' are the 5 part names (1-3 words each), 'values' are 5 whole "
+            "percentages that add up to 100"
+        )
+    else:
+        shape = (
+            "a chart of one percentage changing over the years 2019-2023 in one city. "
+            "'values' are 5 whole percentages between 5 and 95, one per year"
+        )
+    prompt = (
+        "Invent data for an original IELTS Academic Writing Task 1 question, as "
+        f"{shape}. Topic preference: {topic or 'any everyday social or economic topic'}. "
+        "Return only JSON with keys 'title' (short chart title), 'what' (a lowercase "
+        "phrase completing 'The chart below shows ...', without any years), "
+        "'labels' and 'values'."
+    )
+    try:
+        text = response_text(llm.invoke(prompt))
+        match = re.search(r"\{.*\}", re.sub(r"```(?:json)?", "", text), re.DOTALL)
+        data = json.loads(match.group(0)) if match else {}
+        title, what = str(data["title"]).strip(), str(data["what"]).strip().rstrip(".")
+        values = [round(float(v)) for v in data["values"]]
+        if not title or not what or len(values) != 5:
+            raise ValueError("chart data has the wrong shape")
+        if chart == "pie":
+            labels = [str(label).strip() for label in data["labels"]]
+            if len(labels) != 5 or not all(labels) or min(values) <= 0:
+                raise ValueError("pie data is unusable")
+            # Make the shares add up to exactly 100 whatever the model returned.
+            values = [max(1, round(v / sum(values) * 100)) for v in values]
+            values[values.index(max(values))] += 100 - sum(values)
+        else:
+            labels = YEARS
+            if not all(1 <= v <= 99 for v in values):
+                raise ValueError("percentages out of range")
+        return {"title": title, "what": what, "labels": labels, "values": values}
+    except Exception:  # noqa: BLE001 - the built-in topics keep practice available
+        logger.exception("Task 1 chart generation failed; using the built-in topics")
+        return None
+
+
 def build_task1(
     chart: str,
     module_type: str,
@@ -139,9 +188,14 @@ def build_task1(
     seed: int | None,
 ) -> dict[str, Any]:
     rng = random.Random(seed if seed is not None else random.SystemRandom().randrange(10**9))
+    # A seed asks for a repeatable chart, so only unseeded requests go to the LLM.
+    ai = _ai_chart(chart, topic) if seed is None else None
     if chart == "pie":
-        title, what, labels = rng.choice(SHARE_TOPICS)
-        values = _shares(rng, len(labels))
+        if ai:
+            title, what, labels, values = ai["title"], ai["what"], ai["labels"], ai["values"]
+        else:
+            title, what, labels = rng.choice(SHARE_TOPICS)
+            values = _shares(rng, len(labels))
         prompt = (
             f"The pie chart below shows {what} in 2023. "
             "Summarise the information by selecting and reporting the main features, "
@@ -149,11 +203,14 @@ def build_task1(
         )
         series_name = "Share (%)"
     else:
-        if topic:
+        if ai:
+            title, what, labels, values = ai["title"], ai["what"], ai["labels"], ai["values"]
+        elif topic:
             title, what = topic.strip().capitalize(), f"the percentage for {topic.strip().lower()}"
+            labels, values = YEARS, _trend(rng)
         else:
             title, what = rng.choice(TREND_TOPICS)
-        labels, values = YEARS, _trend(rng)
+            labels, values = YEARS, _trend(rng)
         kind = "bar chart" if chart == "bar" else "line graph"
         prompt = (
             f"The {kind} below shows {what} in one city between 2019 and 2023. "
