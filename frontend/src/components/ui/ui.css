@@ -209,6 +209,13 @@ textarea.ui-field__input { resize: vertical; line-height: 1.6; }
 .ui-account__login, .ui-account__logout { display: inline-flex; align-items: center; padding: 0.45rem 0.9rem; border-radius: var(--ui-radius); border: 2px solid var(--ui-border); box-shadow: 0 3px 0 var(--ui-border); background: var(--ui-surface, transparent); color: var(--ui-link); font: inherit; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .ui-account__login:hover, .ui-account__logout:hover { background: var(--ui-sunken); text-decoration: none; }
 .ui-account__login:active, .ui-account__logout:active { transform: translateY(3px); box-shadow: none; }
+.ui-shell__header { position: sticky; top: 0; z-index: 20; }
+.ui-progress { position: absolute; left: 0; right: 0; bottom: -8px; }
+.ui-progress__track { height: 8px; background: var(--ui-link-soft); }
+.ui-progress__fill { height: 100%; background: var(--ui-primary); border-radius: 0 999px 999px 0; box-shadow: inset 0 3px 0 rgba(255,255,255,0.35); transition: width 300ms var(--ease-out); }
+.ui-progress__note { position: absolute; right: 1.5rem; top: 14px; margin: 0; padding: 0.4rem 0.9rem; font-size: 0.85rem; font-weight: 800; color: var(--ui-text); background: var(--ui-surface); border: 2px solid var(--ui-border); border-radius: 999px; box-shadow: 0 3px 0 var(--ui-border); }
+.ui-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ui-progress__fill { transition: none; } }
 .ui-shell__main { max-width: 1100px; margin: 0 auto; padding: 2.25rem 1.5rem 4rem; }
 
 @media (max-width: 720px) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SkillId } from "@/components/ui";
 import { AccountMenu } from "./AccountMenu";
+import { RequestProgress } from "./RequestProgress";
 
 export interface NavItem {
   href: string;
@@ -49,6 +50,7 @@ export function AppShell({ children, nav = DEFAULT_NAV, currentPath }: AppShellP
           </nav>
           <AccountMenu />
         </div>
+        <RequestProgress />
       </header>
       <main className="ui-shell__main">{children}</main>
     </div>

@@ -89,7 +89,34 @@ async function renew(): Promise<boolean> {
   return true;
 }
 
+// Requests still waiting for the server, so the page can show a progress bar.
+let pending = 0;
+const listeners = new Set<() => void>();
+
+function setPending(change: number): void {
+  pending += change;
+  listeners.forEach((listener) => listener());
+}
+
+export function pendingRequests(): number {
+  return pending;
+}
+
+export function onPendingChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  setPending(1);
+  try {
+    return await sendWithLogin(path, init);
+  } finally {
+    setPending(-1);
+  }
+}
+
+async function sendWithLogin(path: string, init: RequestInit): Promise<Response> {
   const send = () => {
     const headers = new Headers(init.headers);
     const token = load()?.access_token;
