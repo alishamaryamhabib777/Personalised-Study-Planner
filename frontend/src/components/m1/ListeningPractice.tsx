@@ -13,6 +13,8 @@ import { useSession } from "./useSession";
 
 const SECTIONS: [number, string][] = [
   [1, "Section 1: everyday conversation"],
+  [2, "Section 2: everyday monologue"],
+  [3, "Section 3: academic discussion"],
   [4, "Section 4: academic lecture"],
 ];
 
