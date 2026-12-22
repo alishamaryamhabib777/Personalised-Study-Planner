@@ -22,7 +22,6 @@ export const DEFAULT_NAV: NavItem[] = [
   { href: "/listening", label: "Listening" },
   { href: "/writing", label: "Writing" },
   { href: "/speaking", label: "Speaking" },
-  { href: "/usage", label: "Usage" },
 ];
 
 /** The four skills, in exam order, with a one-line description for the home page. */
