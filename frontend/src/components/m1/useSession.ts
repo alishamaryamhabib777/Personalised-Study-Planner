@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useJob, usePersisted } from "@/lib/practiceStore";
 import {
   generate,
   openContent,
@@ -21,38 +22,52 @@ export function useSession<C extends ReadingContent | ListeningContent>(skill: M
   const contentId = params.get("content");
   const taskId = params.get("task");
 
-  const [content, setContent] = useState<C | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<SessionResult | null>(null);
-  const [busy, setBusy] = useState(false);
+  // Saved in this tab, so moving to another page and back keeps the set and the answers.
+  const base = `fenzo.${skill}.${contentId ?? "own"}`;
+  const [content, setContent, restored] = usePersisted<C | null>(`${base}.content`, null);
+  const [answers, setAnswers] = usePersisted<Record<string, string>>(`${base}.answers`, {});
+  const [result, setResult] = usePersisted<SessionResult | null>(`${base}.result`, null);
+  const [startedAt, setStartedAt] = usePersisted<number>(`${base}.started`, 0);
   const [error, setError] = useState<string | null>(null);
 
-  const startedAt = useRef(0);
   const times = useRef<Record<string, number>>({});
   const active = useRef<{ id: string; since: number } | null>(null);
-  const submitting = useRef(false);
 
-  const load = useCallback(async (request: () => Promise<ReadingContent | ListeningContent>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      const loaded = (await request()) as C;
+  // Generating keeps running if the student opens another page; the set is shown on return.
+  const loader = useJob<C>(
+    `${base}.load`,
+    (loaded) => {
       times.current = {};
       active.current = null;
-      startedAt.current = Date.now();
+      setStartedAt(Date.now());
       setAnswers({});
       setResult(null);
       setContent(loaded);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setBusy(false);
-    }
-  }, []);
+    },
+    setError,
+  );
+  const scorer = useJob<SessionResult>(
+    `${base}.submit`,
+    (scored) => {
+      setResult(scored);
+      window.scrollTo({ top: 0 });
+    },
+    setError, // the answers stay, so the student can press Submit again
+  );
+  const busy = loader.busy || scorer.busy;
+  const { run: runLoad } = loader;
+
+  const load = useCallback(
+    (request: () => Promise<ReadingContent | ListeningContent>) => {
+      setError(null);
+      runLoad(request as () => Promise<C>);
+    },
+    [runLoad],
+  );
 
   useEffect(() => {
-    if (contentId) void load(() => openContent(skill, contentId));
-  }, [contentId, load, skill]);
+    if (restored && contentId && content?.content_id !== contentId) void load(() => openContent(skill, contentId));
+  }, [restored, contentId, content, load, skill]);
 
   /** Time from now on belongs to this question. */
   const focus = useCallback((id: string | null) => {
@@ -63,38 +78,28 @@ export function useSession<C extends ReadingContent | ListeningContent>(skill: M
     active.current = id ? { id, since: now } : null;
   }, []);
 
-  const submit = useCallback(async () => {
-    if (!content || submitting.current) return;
-    submitting.current = true;
-    setBusy(true);
+  const submit = useCallback(() => {
+    if (!content || scorer.busy) return;
     setError(null);
     focus(null);
-    const duration = Math.round((Date.now() - startedAt.current) / 1000);
+    const duration = Math.round((Date.now() - (startedAt || Date.now())) / 1000);
     // Time spent on no question in particular (reading, listening) is shared between all of them.
     const measured = Object.values(times.current).reduce((sum, t) => sum + t, 0);
     const shared = Math.max(0, duration - measured) / content.questions.length;
     const time_sec = Object.fromEntries(
       content.questions.map((q) => [q.id, Math.round(((times.current[q.id] ?? 0) + shared) * 10) / 10]),
     );
-    try {
-      setResult(
-        await submitSession(skill, {
-          content_id: content.content_id,
-          session_id: content.session_id,
-          planned_task_id: taskId ?? content.planned_task_id,
-          answers,
-          time_sec,
-          duration_sec: duration,
-        }),
-      );
-      window.scrollTo({ top: 0 });
-    } catch (e) {
-      setError(message(e)); // the answers stay, so the student can press Submit again
-    } finally {
-      submitting.current = false;
-      setBusy(false);
-    }
-  }, [answers, content, focus, skill, taskId]);
+    scorer.run(() =>
+      submitSession(skill, {
+        content_id: content.content_id,
+        session_id: content.session_id,
+        planned_task_id: taskId ?? content.planned_task_id,
+        answers,
+        time_sec,
+        duration_sec: duration,
+      }),
+    );
+  }, [answers, content, focus, scorer, skill, startedAt, taskId]);
 
   return {
     content,
@@ -109,6 +114,7 @@ export function useSession<C extends ReadingContent | ListeningContent>(skill: M
     reset: () => {
       setContent(null);
       setResult(null);
+      setAnswers({});
     },
   };
 }

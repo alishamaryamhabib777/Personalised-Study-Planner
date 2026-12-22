@@ -3,6 +3,7 @@
 import "./speaking.css";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { useJob, usePersisted } from "@/lib/practiceStore";
 import { AudioRecorder, BandScore, Button, Card, CriteriaBreakdown, TextArea, Timer } from "@/components/ui";
 import {
   SttUnavailableError,
@@ -214,39 +215,40 @@ export function SpeakingExam() {
   const params = useSearchParams();
   const contentId = params.get("content");
   const taskId = params.get("task");
-  const [session, setSession] = useState<GeneratedSession | null>(null);
-  const [idx, setIdx] = useState(0);
+  // Saved in this tab, so moving to another page and back keeps the exam where it was.
+  const base = `fenzo.speaking.${contentId ?? "own"}`;
+  const [session, setSession] = usePersisted<GeneratedSession | null>(`${base}.session`, null);
+  const [idx, setIdx] = usePersisted(`${base}.index`, 0);
   const [prepDone, setPrepDone] = useState(false);
-  const [answers, setAnswers] = useState<Answer[]>([]);
-  const [result, setResult] = useState<SubmitResult | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [answers, setAnswers] = usePersisted<Answer[]>(`${base}.answers`, []);
+  const [result, setResult] = usePersisted<SubmitResult | null>(`${base}.result`, null);
   const [error, setError] = useState("");
+
+  // Starting and scoring keep running if the student opens another page.
+  const starter = useJob<GeneratedSession>(
+    `${base}.start`,
+    (made) => {
+      setIdx(0);
+      setAnswers([]);
+      setResult(null);
+      setSession(made);
+    },
+    setError,
+  );
+  const scorer = useJob<SubmitResult>(`${base}.submit`, setResult, setError);
+  const busy = starter.busy || scorer.busy;
 
   const steps = useMemo(() => (session ? buildSteps(session) : []), [session]);
 
-  async function start() {
-    setBusy(true);
+  function start() {
     setError("");
-    try {
-      setSession(await (contentId ? openSession(contentId) : generateSession({})));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not start the exam");
-    } finally {
-      setBusy(false);
-    }
+    starter.run(() => (contentId ? openSession(contentId) : generateSession({})));
   }
 
-  async function finish(all: Answer[]) {
+  function finish(all: Answer[]) {
     if (!session) return;
-    setBusy(true);
     setError("");
-    try {
-      setResult(await submitSpeaking(buildPayload(session, taskId, all)));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not score your answers");
-    } finally {
-      setBusy(false);
-    }
+    scorer.run(() => submitSpeaking(buildPayload(session, taskId, all)));
   }
 
   function handleAnswered(a: Answer) {
@@ -260,13 +262,32 @@ export function SpeakingExam() {
     }
   }
 
-  if (result) return <Results result={result} />;
+  if (result) {
+    return (
+      <div className="ui-stack">
+        <Results result={result} />
+        <Button
+          className="ui-self-start"
+          onClick={() => {
+            setResult(null);
+            setSession(null);
+            setAnswers([]);
+            setIdx(0);
+          }}
+        >
+          Take another test
+        </Button>
+      </div>
+    );
+  }
 
   if (!session) {
     return (
       <Card title="IELTS Speaking simulator" className="ui-card--narrow">
         <p>Three parts: short questions, a cue card (1 minute to prepare, up to 2 minutes to speak), then a discussion. Allow your microphone when asked.</p>
-        <Button onClick={start} loading={busy}>Start exam</Button>
+        <Button onClick={start} loading={busy}>
+          Start exam
+        </Button>
         {error ? <p role="alert" className="ui-alert">{error}</p> : null}
       </Card>
     );

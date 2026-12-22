@@ -92,7 +92,14 @@ export function ListeningPractice() {
 
   return (
     <>
-      <h1>{content.title}</h1>
+      <div className="m1-head">
+        <h1>{content.title}</h1>
+        {!result ? (
+          <Button variant="ghost" size="sm" onClick={session.reset}>
+            Choose a different set
+          </Button>
+        ) : null}
+      </div>
       <p>{content.section_label}</p>
       {content.notice ? <p>{content.notice}</p> : null}
       <Card title={ready ? "Recording" : "Read the questions first"}>

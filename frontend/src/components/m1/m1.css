@@ -32,3 +32,6 @@
 .m1-answer--right { background: color-mix(in srgb, var(--ui-good) 9%, transparent); border-color: color-mix(in srgb, var(--ui-good) 45%, transparent); }
 .m1-answer--wrong { background: color-mix(in srgb, var(--ui-danger) 8%, transparent); border-color: color-mix(in srgb, var(--ui-danger) 40%, transparent); }
 .m1-answer .ui-btn { margin-top: 0.35rem; }
+
+.m1-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.m1-head h1 { margin: 0; }

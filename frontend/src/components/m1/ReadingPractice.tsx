@@ -41,7 +41,14 @@ export function ReadingPractice() {
   const evidence = result?.questions.find((q) => q.id === selected)?.evidence_sentence ?? null;
   return (
     <>
-      <h1>{content.title}</h1>
+      <div className="m1-head">
+        <h1>{content.title}</h1>
+        {!result ? (
+          <Button variant="ghost" size="sm" onClick={session.reset}>
+            Choose a different set
+          </Button>
+        ) : null}
+      </div>
       {content.notice ? <p>{content.notice}</p> : null}
       <div className="m1-columns">
         <div className="m1-passage">

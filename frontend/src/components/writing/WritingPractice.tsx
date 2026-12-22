@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BandScore, Button, Card, CriteriaBreakdown, TextArea } from "@/components/ui";
+import { useJob, usePersisted } from "@/lib/practiceStore";
 import {
   generateWriting,
   openWriting,
@@ -30,51 +31,55 @@ export function WritingPractice() {
   const params = useSearchParams();
   const contentId = params.get("content");
   const taskId = params.get("task");
-  const [content, setContent] = useState<WritingContent | null>(null);
+  // Saved in this tab, so moving to another page and back keeps the prompt, essay and result.
+  const base = `fenzo.writing.${contentId ?? "own"}`;
+  const [content, setContent, restored] = usePersisted<WritingContent | null>(`${base}.content`, null);
   const [task, setTask] = useState<1 | 2>(2);
   const [moduleType, setModuleType] = useState<"academic" | "general_training">("academic");
   const [chart, setChart] = useState<"line" | "bar" | "pie">("line");
   const [essayType, setEssayType] = useState("opinion");
-  const [essay, setEssay] = useState("");
-  const [previousEssay, setPreviousEssay] = useState("");
-  const [previousCriteria, setPreviousCriteria] = useState<Record<string, number> | null>(null);
-  const [result, setResult] = useState<WritingResult | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [essay, setEssay] = usePersisted(`${base}.essay`, "");
+  const [previousEssay, setPreviousEssay] = usePersisted(`${base}.previous`, "");
+  const [previousCriteria, setPreviousCriteria] = usePersisted<Record<string, number> | null>(`${base}.previousCriteria`, null);
+  const [result, setResult] = usePersisted<WritingResult | null>(`${base}.result`, null);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!contentId) return;
-    setBusy(true);
-    openWriting(contentId)
-      .then(setContent)
-      .catch((e) => setError(e instanceof Error ? e.message : "Could not open prompt"))
-      .finally(() => setBusy(false));
-  }, [contentId]);
+  // Generating and scoring keep running if the student opens another page.
+  const loader = useJob<WritingContent>(`${base}.load`, setContent, setError);
+  const scorer = useJob<WritingResult>(
+    `${base}.submit`,
+    (next) => {
+      setPreviousEssay(essay);
+      setPreviousCriteria(next.criteria);
+      setResult(next);
+    },
+    setError,
+  );
+  const busy = loader.busy || scorer.busy;
+  const { run: runLoad } = loader;
 
-  async function start() {
-    setBusy(true);
+  useEffect(() => {
+    if (restored && contentId && content?.content_id !== contentId) runLoad(() => openWriting(contentId));
+  }, [restored, contentId, content, runLoad]);
+
+  function start() {
     setError("");
-    try {
-      setContent(await generateWriting({
+    loader.run(() =>
+      generateWriting({
         task,
         // Task 1 here is the Academic chart task; General Training letters are not offered.
         module_type: task === 1 ? "academic" : moduleType,
         ...(task === 1 ? { chart } : { essay_type: essayType }),
         planned_task_id: taskId,
-      }));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not generate prompt");
-    } finally {
-      setBusy(false);
-    }
+      }),
+    );
   }
 
-  async function submit() {
+  function submit() {
     if (!content) return;
-    setBusy(true);
     setError("");
-    try {
-      const next = await submitWriting({
+    scorer.run(() =>
+      submitWriting({
         content_id: content.content_id,
         session_id: content.session_id,
         module_type: content.module_type,
@@ -82,15 +87,8 @@ export function WritingPractice() {
         essay,
         previous_essay: previousEssay || null,
         previous_criteria: previousCriteria,
-      });
-      setPreviousEssay(essay);
-      setPreviousCriteria(next.criteria);
-      setResult(next);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not score essay");
-    } finally {
-      setBusy(false);
-    }
+      }),
+    );
   }
 
   if (result) {
@@ -121,6 +119,22 @@ export function WritingPractice() {
         ) : null}
         {result.model_answer ? <Card title="Band 8 model response"><p>{result.model_answer}</p></Card> : null}
         <small className="ui-note">Sent to your study planner: {result.planner.status ?? "unknown"}</small>
+        <div className="ui-row">
+          <Button variant="secondary" onClick={() => setResult(null)}>
+            Revise this essay
+          </Button>
+          <Button
+            onClick={() => {
+              setResult(null);
+              setContent(null);
+              setEssay("");
+              setPreviousEssay("");
+              setPreviousCriteria(null);
+            }}
+          >
+            New prompt
+          </Button>
+        </div>
       </div>
     );
   }
