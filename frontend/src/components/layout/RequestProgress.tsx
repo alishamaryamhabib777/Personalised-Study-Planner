@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { onPendingChange, pendingRequests } from "@/lib/auth";
+import { busySince, onPendingChange, pendingRequests } from "@/lib/auth";
 
 const SHOW_AFTER_MS = 500;
 const SLOW_AFTER_MS = 4000;
@@ -25,7 +25,9 @@ export function RequestProgress() {
       return () => clearTimeout(hide);
     }
     setDone(false);
-    const start = Date.now();
+    // Count from when the work began, not from when this page opened.
+    const start = busySince() || Date.now();
+    setElapsed(Date.now() - start);
     const tick = setInterval(() => setElapsed(Date.now() - start), 200);
     return () => clearInterval(tick);
   }, [busy]);

@@ -91,11 +91,19 @@ async function renew(): Promise<boolean> {
 
 // Requests still waiting for the server, so the page can show a progress bar.
 let pending = 0;
+let busySinceMs = 0;
 const listeners = new Set<() => void>();
 
 function setPending(change: number): void {
   pending += change;
+  if (pending > 0 && busySinceMs === 0) busySinceMs = Date.now();
+  if (pending === 0) busySinceMs = 0;
   listeners.forEach((listener) => listener());
+}
+
+/** When the server started working on what is still pending, so the bar does not restart. */
+export function busySince(): number {
+  return busySinceMs;
 }
 
 export function pendingRequests(): number {
