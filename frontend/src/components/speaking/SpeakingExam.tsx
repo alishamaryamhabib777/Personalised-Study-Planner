@@ -312,11 +312,26 @@ export function SpeakingExam() {
             <span style={{ width: `${((idx + 1) / steps.length) * 100}%` }} />
           </span>
         </p>
-        {answers.length > 0 && answers.length < steps.length ? (
-          <Button variant="secondary" size="sm" onClick={() => void finish(answers)}>
-            Finish now
+        <div className="ui-row">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              if (!window.confirm("Quit this test? Your answers will be thrown away and nothing is scored.")) return;
+              setSession(null);
+              setAnswers([]);
+              setIdx(0);
+              setPrepDone(false);
+            }}
+          >
+            Quit test
           </Button>
-        ) : null}
+          {answers.length > 0 && answers.length < steps.length ? (
+            <Button variant="secondary" size="sm" onClick={() => void finish(answers)}>
+              Finish now
+            </Button>
+          ) : null}
+        </div>
       </div>
       {step.part === 2 && !prepDone ? (
         <PrepView key={`prep-${idx}`} step={step} seconds={session.part2.prep_seconds} onDone={() => setPrepDone(true)} />

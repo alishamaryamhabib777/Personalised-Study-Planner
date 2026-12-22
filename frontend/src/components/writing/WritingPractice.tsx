@@ -190,6 +190,21 @@ export function WritingPractice() {
 
   return (
     <div className="ui-stack">
+      <div className="ui-row" style={{ justifyContent: "flex-end" }}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            if (essay.trim() && !window.confirm("Quit this task? Your essay will be thrown away.")) return;
+            setContent(null);
+            setEssay("");
+            setPreviousEssay("");
+            setPreviousCriteria(null);
+          }}
+        >
+          Quit this task
+        </Button>
+      </div>
       <Card title={`Task ${content.task}`}>
         <p>{content.prompt}</p>
         <ChartFallback content={content} />
