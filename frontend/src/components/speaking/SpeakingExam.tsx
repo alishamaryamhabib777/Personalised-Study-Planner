@@ -76,36 +76,67 @@ function buildPayload(session: GeneratedSession, taskId: string | null, answers:
   return { ...base, words: combined };
 }
 
-function PrepView({ step, seconds, onDone }: { step: Step; seconds: number; onDone: () => void }) {
-  const voice = useExaminerVoice();
-  useEffect(() => {
-    voice.speak(`Part 2. ${step.question} You have one minute to prepare.`);
-  }, [voice, step.question]);
+const PART_NAMES = { 1: "Interview", 2: "Long turn", 3: "Discussion" } as const;
+
+function StepHeader({ step, onReplay }: { step: Step; onReplay?: () => void }) {
   return (
-    <Card title="Part 2: prepare">
-      <p><strong>{step.cue?.topic}</strong></p>
-      <p>You should say:</p>
-      <ul>{step.cue?.points.map((p) => <li key={p}>{p}</li>)}</ul>
-      <Timer seconds={seconds} label="Preparation time" autoStart onComplete={onDone} />
-      <TextArea label="Notes (not marked)" rows={4} />
-      <Button onClick={onDone}>Start speaking now</Button>
+    <div className="sp-q">
+      <p className="sp-q__part">
+        Part {step.part} · {PART_NAMES[step.part]}
+      </p>
+      <div className="sp-q__row">
+        <p className="sp-q__text">{step.question}</p>
+        {onReplay ? (
+          <Button variant="ghost" size="sm" onClick={onReplay} className="sp-q__replay">
+            Hear it again
+          </Button>
+        ) : null}
+      </div>
+      {step.cue ? (
+        <div className="sp-cue">
+          <p className="sp-cue__label">You should say:</p>
+          <ul>{step.cue.points.map((p) => <li key={p}>{p}</li>)}</ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function PrepView({ step, seconds, onDone }: { step: Step; seconds: number; onDone: () => void }) {
+  const { speak } = useExaminerVoice();
+  // Speak once per question; `speak` is stable, so re-renders do not repeat it.
+  useEffect(() => {
+    speak(`Part 2. ${step.question} You have one minute to prepare.`);
+  }, [speak, step.question]);
+  return (
+    <Card className="sp-card">
+      <StepHeader step={step} />
+      <div className="sp-prep">
+        <Timer seconds={seconds} label="Preparation time" autoStart onComplete={onDone} />
+        <TextArea label="Notes (not marked)" rows={4} />
+      </div>
+      <div className="sp-actions">
+        <Button onClick={onDone}>Start speaking now</Button>
+      </div>
     </Card>
   );
 }
 
 function AnswerStep({ step, onAnswered }: { step: Step; onAnswered: (a: Answer) => void }) {
-  const voice = useExaminerVoice();
+  const { speak, cancel } = useExaminerVoice();
   const [busy, setBusy] = useState(false);
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState("");
 
+  // Speak once per question; `speak` is stable, so the re-render after Stop does not repeat it.
   useEffect(() => {
-    if (step.part !== 2) voice.speak(step.question);
-  }, [voice, step.part, step.question]);
+    if (step.part !== 2) speak(step.question);
+  }, [speak, step.part, step.question]);
 
   async function handleRecorded(blob: Blob, secs: number) {
+    cancel();
     setBusy(true);
     setError("");
     setDuration(secs);
@@ -121,28 +152,32 @@ function AnswerStep({ step, onAnswered }: { step: Step; onAnswered: (a: Answer) 
   }
 
   return (
-    <Card title={`Part ${step.part}`}>
-      <p><strong>{step.question}</strong></p>
-      {step.cue ? <ul>{step.cue.points.map((p) => <li key={p}>{p}</li>)}</ul> : null}
-      <Button variant="ghost" size="sm" onClick={() => voice.speak(step.question)}>
-        Hear the question again
-      </Button>
+    <Card className="sp-card">
+      <StepHeader step={step} onReplay={() => speak(step.question)} />
       {!typing ? (
-        <>
+        <div className="sp-answer">
           <AudioRecorder maxSeconds={step.maxSeconds} disabled={busy} onRecorded={handleRecorded} />
-          {busy ? <p role="status">Transcribing...</p> : null}
-          <Button variant="ghost" size="sm" onClick={() => setTyping(true)}>
-            Type my answer instead
-          </Button>
-        </>
+          {busy ? <p role="status" className="sp-answer__busy">Turning your answer into text…</p> : null}
+          <p className="sp-answer__hint">
+            Up to {step.maxSeconds >= 60 ? `${Math.round(step.maxSeconds / 60)} minute${step.maxSeconds >= 120 ? "s" : ""}` : `${step.maxSeconds} seconds`}.{" "}
+            <button type="button" className="sp-link" onClick={() => setTyping(true)}>
+              Type my answer instead
+            </button>
+          </p>
+        </div>
       ) : (
-        <>
-          <p><small>Speech-to-text is not available, so type what you would say (timing-based scoring is skipped).</small></p>
+        <div className="sp-answer sp-answer--typed">
           <TextArea label="Your answer" value={typed} onChange={(e) => setTyped(e.target.value)} rows={5} />
-          <Button disabled={!typed.trim()} onClick={() => onAnswered({ text: typed.trim(), words: null, durationSec: duration })}>
-            Submit answer
-          </Button>
-        </>
+          <p className="sp-answer__hint">Typed answers skip the timing-based fluency measures.</p>
+          <div className="sp-actions">
+            <Button variant="ghost" onClick={() => setTyping(false)}>
+              Record instead
+            </Button>
+            <Button disabled={!typed.trim()} onClick={() => onAnswered({ text: typed.trim(), words: null, durationSec: duration })}>
+              Submit answer
+            </Button>
+          </div>
+        </div>
       )}
       {error ? <p role="alert" className="ui-alert">{error}</p> : null}
     </Card>
@@ -238,37 +273,46 @@ export function SpeakingExam() {
   }
 
   if (busy) {
-    return <p role="status">Scoring your answers...</p>;
+    return (
+      <Card className="sp-card">
+        <p role="status" className="sp-answer__busy">Scoring your answers…</p>
+      </Card>
+    );
   }
 
   const step = steps[idx];
   const last = answers.at(-1);
   return (
-    <div className="ui-stack">
-      <p className="sp-progress">
-        Question {idx + 1} of {steps.length}
-        <span className="sp-progress__bar" aria-hidden="true">
-          <span style={{ width: `${((idx + 1) / steps.length) * 100}%` }} />
-        </span>
-      </p>
+    <div className="ui-stack sp-exam">
+      <div className="sp-top">
+        <p className="sp-progress">
+          Question {idx + 1} of {steps.length}
+          <span className="sp-progress__bar" aria-hidden="true">
+            <span style={{ width: `${((idx + 1) / steps.length) * 100}%` }} />
+          </span>
+        </p>
+        {answers.length > 0 && answers.length < steps.length ? (
+          <Button variant="secondary" size="sm" onClick={() => void finish(answers)}>
+            Finish now
+          </Button>
+        ) : null}
+      </div>
       {step.part === 2 && !prepDone ? (
         <PrepView key={`prep-${idx}`} step={step} seconds={session.part2.prep_seconds} onDone={() => setPrepDone(true)} />
       ) : (
         <AnswerStep key={`ans-${idx}`} step={step} onAnswered={handleAnswered} />
       )}
       {last ? (
-        <Card title={last.words ? "What we heard in your last answer" : "Your last answer"}>
-          <p>{last.text || "No words were recognised."}</p>
-          {last.words ? <p><small>{last.words.length} words in {Math.round(last.durationSec)} seconds</small></p> : null}
+        <div className="sp-last">
+          <p className="sp-last__label">
+            {last.words ? "What we heard last time" : "Your last answer"}
+            {last.words ? <span> · {last.words.length} words in {Math.round(last.durationSec)} s</span> : null}
+          </p>
+          <p className="sp-last__text">{last.text || "No words were recognised."}</p>
           {answers.length < steps.length ? (
-            <>
-              <Button variant="secondary" size="sm" onClick={() => void finish(answers)}>
-                Finish now and see my score
-              </Button>
-              <p><small>You have answered {answers.length} of {steps.length}. Fewer answers give a less reliable band.</small></p>
-            </>
+            <p className="sp-last__note">Finishing early gives a less reliable band ({answers.length} of {steps.length} answered).</p>
           ) : null}
-        </Card>
+        </div>
       ) : null}
       {error ? (
         <div role="alert">
