@@ -392,13 +392,27 @@ def nightly_command(user_id: str | None) -> None:
     query = select(User).join(StudyPlan, StudyPlan.user_id == User.id)
     if user_id:
         query = query.where(User.id == user_id)
-    for user in db.scalars(query).all():
-        now = _local_now(user)
-        plan = db.scalars(select(StudyPlan).where(StudyPlan.user_id == user.id)).one()
-        due = now.hour in NIGHTLY_HOURS and plan.last_nightly_on != now.date()
-        if user_id or due:
-            failed = run_nightly(db, user, now.date())
-            click.echo(f"{user.id}: ready, {len(failed)} without content")
+    errors = 0
+    for uid in [user.id for user in db.scalars(query).all()]:
+        # One student's error must not stop the run for the students after them.
+        try:
+            user = db.get(User, uid)
+            if user is None:
+                continue
+            now = _local_now(user)
+            plan = db.scalars(select(StudyPlan).where(StudyPlan.user_id == uid)).one()
+            due = now.hour in NIGHTLY_HOURS and plan.last_nightly_on != now.date()
+            if user_id or due:
+                failed = run_nightly(db, user, now.date())
+                click.echo(f"{uid}: ready, {len(failed)} without content")
+        except Exception:
+            db.rollback()
+            errors += 1
+            current_app.logger.exception("Nightly run failed for %s", uid)
+            click.echo(f"{uid}: failed, will retry next hour", err=True)
+    if errors:
+        # A failed exit marks the Cloud Run execution as failed, so it shows up.
+        raise SystemExit(1)
 
 
 __all__ = ["init_planner", "planner_bp", "run_nightly"]

@@ -314,6 +314,39 @@ def test_nightly_command_runs_only_at_night(app: Flask, client: FlaskClient, clo
     assert runner.invoke(args=["planner", "nightly"]).output == ""  # once a night
 
 
+def test_one_failing_student_does_not_stop_the_nightly_run(
+    app: Flask, client: FlaskClient, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with app.app_context():
+        db = app.extensions["sqlalchemy"].session
+        db.add(User(id="u_2001", email="sara@example.com", name="Sara", timezone="Asia/Karachi"))
+        db.commit()
+    onboard(client)
+    onboard(client, user_id="u_2001")
+
+    from app.modules.planner import routes
+
+    real_run = routes.run_nightly
+
+    def flaky_run(db: Any, user: User, today: date) -> list[str]:
+        if user.id == "u_1042":
+            raise RuntimeError("generator crashed")
+        return real_run(db, user, today)
+
+    monkeypatch.setattr(routes, "run_nightly", flaky_run)
+    clock.now = datetime(2027, 2, 8, 22, 0, tzinfo=UTC)  # 03:00 Tuesday local
+    result = app.test_cli_runner().invoke(args=["planner", "nightly"])
+
+    assert result.exit_code == 1
+    assert "u_1042: failed, will retry next hour" in result.output
+    assert "u_2001: ready, 0 without content" in result.output
+    with app.app_context():
+        db = app.extensions["sqlalchemy"].session
+        plans = {p.user_id: p.last_nightly_on for p in db.scalars(select(StudyPlan))}
+    assert plans["u_1042"] is None  # retried next hour
+    assert plans["u_2001"] == date(2027, 2, 9)
+
+
 # --- login ---
 
 
